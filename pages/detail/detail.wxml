@@ -21,30 +21,67 @@
       <view class="seller-college">{{goods.user.college || '未知学校'}}</view>
     </view>
   </view>
-
-  <!-- 图片轮播 - 占满一整行 -->
-  <view class="image-swiper-panel" wx:if="{{goods.images && goods.images.length > 0}}">
-    <view class="image-swiper">
-      <swiper 
-        class="swiper" 
-        indicator-dots="{{goods.images.length > 1}}" 
-        autoplay="{{false}}" 
-        interval="5000" 
-        duration="500"
-        current="{{currentImageIndex}}"
-        bindchange="onSwiperChange"
-      >
-        <swiper-item 
-          wx:for="{{goods.images}}" 
-          wx:key="*this" 
-          data-index="{{index}}" 
+  
+  <!-- 图片展示区域 -->
+  <view class="goods-images">
+    <!-- 没有图片的情况：完全空白 -->
+    <view wx:if="{{goods.images.length === 0}}">
+      <!-- 完全空白，不显示任何内容 -->
+    </view>
+    
+    <!-- 有图片的情况 -->
+    <view wx:else>
+      <!-- 多张图片使用swiper -->
+      <view wx:if="{{goods.images.length > 1}}" style="position: relative;">
+        <!-- Swiper轮播 -->
+        <swiper 
+          class="goods-swiper" 
+          indicator-dots="{{false}}"
+          autoplay="{{false}}"
+          interval="5000"
+          duration="300"
+          easing-function="ease-out"
+          bindchange="onSwiperChange"
+          style="height: {{imageHeight}}rpx;">
+          
+          <block wx:for="{{goods.images}}" wx:key="index">
+            <swiper-item>
+              <!-- 保持 widthFix 模式，通过控制容器高度实现裁剪效果 -->
+              <image 
+                src="{{item}}" 
+                mode="widthFix" 
+                class="goods-image"
+                data-index="{{index}}"
+                bindload="onImageLoad"
+                bindtap="onPreviewImage"
+                binderror="onImageError"
+                style="width: 100%;"
+              />
+            </swiper-item>
+          </block>
+        </swiper>
+        
+        <!-- 自定义指示器 - 图片右下角 -->
+        <view class="image-indicator-container">
+          <view class="custom-indicator-bottom">
+            <text class="indicator-text-bottom">{{currentImageIndex + 1}}/{{goods.images.length}}</text>
+          </view>
+        </view>
+      </view>
+      
+      <!-- 单张图片 -->
+      <view wx:else class="single-image-container" style="height: {{imageHeight}}rpx; position: relative;">
+        <image 
+          src="{{goods.images[0]}}" 
+          mode="widthFix" 
+          class="goods-image"
+          data-index="0"
+          bindload="onImageLoad"
           bindtap="onPreviewImage"
-        >
-          <image class="swiper-image" src="{{item}}" mode="aspectFill" />
-        </swiper-item>
-      </swiper>
-      <view class="image-indicator" wx:if="{{goods.images.length > 1}}">
-        {{currentImageIndex + 1}}/{{goods.images.length}}
+          binderror="onImageError"
+          style="width: 100%;"
+        />
+        <!-- 单张图片不显示指示器 -->
       </view>
     </view>
   </view>
@@ -93,50 +130,35 @@
       </view>
     </view>
     
-    <!-- 期望换物（如果是换物交易且有内容） -->
-    <view class="swap-section" wx:if="{{(goods.transactionType === 'swap' || goods.transactionType === 'both') && goods.expectedSwap}}">
-      <view class="section-title">期望换物</view>
+    <!-- 商品描述 - 添加最小高度防止内容挤压 -->
+    <view class="description-section">
+      <view class="section-title">商品描述</view>
+      <view class="goods-description">{{goods.description}}</view>
+    </view>
+    
+    <!-- 期望换物 -->
+    <view 
+      class="swap-section" 
+      wx:if="{{(goods.transactionType === 'swap' || goods.transactionType === 'both') && goods.expectedSwap}}"
+      style="margin-top: 30rpx;">
+      <view class="section-title">{{isWish ? '可提供的物品' : '期待换物'}}</view>
       <view class="expected-swap">{{goods.expectedSwap}}</view>
     </view>
     
-    <!-- 商品描述 -->
-    <view class="description-section">
-      <view class="section-title">商品描述</view>
-      <view class="goods-description">{{goods.description || '暂无描述'}}</view>
-    </view>
-    
     <!-- 商品标签 -->
-    <view class="tags-section" wx:if="{{goods.tags && goods.tags.length > 0}}">
+    <view 
+      class="tags-section" 
+      wx:if="{{goods.tags && goods.tags.length > 0}}"
+      style="margin-top: 30rpx;">
       <view class="section-title">商品标签</view>
       <view class="tags-list">
         <text class="tag" wx:for="{{goods.tags}}" wx:key="*this">{{item}}</text>
       </view>
     </view>
     
-
- 
-    
-    <!-- 交易类型提示 -->
-    <view class="transaction-tip">
-      <view class="tip-content">
-        <block wx:if="{{goods.transactionType === 'cash'}}">
-          此商品支持现金交易，请与卖家沟通具体支付方式。
-        </block>
-        <block wx:elif="{{goods.transactionType === 'swap'}}">
-          此商品为换物交易，请与卖家沟通交换物品细节。
-        </block>
-        <block wx:else>
-          此商品支持现金和换物两种交易方式。
-        </block>
-      </view>
-    </view>
+    <!-- 浏览量 -->
+    <view class="view-count" style="margin-top: 40rpx;">浏览 {{goods.viewCount || 0}} 次</view>
   </view>
-
-   
-    <!-- 发布时间 -->
-    <view class="create-time">{{goods.createTime || '未知'}}</view>
-      <!-- 浏览量 -->
-      <view class="view-count">浏览 {{goods.viewCount || 0}} 次</view>
   
   <!-- 底部操作栏 -->
   <view class="action-bar">
@@ -180,8 +202,8 @@
     
     <view class="popup-content">
       <view class="popup-header">
-        <text class="popup-title">确认交易信息</text>
-        <text class="popup-subtitle">请与对方协商确认后再填写交易信息</text>
+        <text class="popup-title">确认线下交易信息</text>
+        <text class="popup-subtitle">请与卖家协商确认后再填写交易信息</text>
       </view>
       
       <view class="popup-body">
@@ -236,10 +258,10 @@
         </view>
         
         <view class="product-preview">
-          <image class="product-image" src="{{popupProductInfo.image}}" mode="aspectFill" />
+          <image class="product-image" src="{{popupProductInfo.image}}" />
           <view class="product-details">
             <text class="product-title">{{popupProductInfo.title}}</text>
-            <text class="product-price" wx:if="{{popupProductInfo.price && popupProductInfo.price !== ''}}">¥{{popupProductInfo.price}}</text>
+            <text class="product-price" wx:if="{{popupProductInfo.price !== '' && popupProductInfo.price !== undefined}}">¥{{popupProductInfo.price}}</text>
             <text class="product-price" wx:else>换物交易</text>
           </view>
         </view>
@@ -251,10 +273,4 @@
       </view>
     </view>
   </view>
-</view>
-
-<!-- 加载中状态 -->
-<view class="loading-container" wx:if="{{isLoading}}">
-  <view class="loading-spinner"></view>
-  <text class="loading-text">加载中...</text>
 </view>

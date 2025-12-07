@@ -99,6 +99,29 @@
   border-top: 1rpx solid #f0f0f0;
   box-shadow: 0 -2rpx 8rpx rgba(0, 0, 0, 0.05);
 }
+/* 自定义指示器 - 右下角 */
+.custom-indicator-bottom {
+  position: absolute;
+  bottom: 20rpx;
+  right: 20rpx;
+  background-color: rgba(0, 0, 0, 0.7);
+  border-radius: 20rpx;
+  padding: 8rpx 16rpx;
+  z-index: 10;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.2);
+}
+
+/* 自定义指示器 - 新增 */
+.custom-indicator {
+  position: absolute;
+  top: 20rpx;
+  right: 20rpx;
+  background-color: rgba(0, 0, 0, 0.5);
+  border-radius: 20rpx;
+  padding: 8rpx 16rpx;
+  z-index: 10;
+}
 
 /* 商品信息样式*/
 .price-section {
@@ -621,4 +644,65 @@
   border-radius: 8rpx;
   border-left: 4rpx solid #ffd262
   ;
+}
+
+
+
+
+
+/* 图片指示器容器 - 确保在图片右下角 */
+.image-indicator-container {
+  position: absolute;
+  bottom: 20rpx;
+  right: 20rpx;
+  z-index: 10;
+}
+
+/* 商品描述区域最小高度 */
+.description-section {
+  min-height: 120rpx;
+  margin-top: 30rpx;
+}
+
+/* 标签容器换行处理 */
+.tags-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16rpx;
+  margin-top: 20rpx;
+}
+
+.tag {
+  background: #f8f9fa;
+  border: 1rpx solid #e0e0e0;
+  border-radius: 8rpx;
+  padding: 8rpx 20rpx;
+  font-size: 24rpx;
+  color: #666;
+}
+
+/* 确保图片容器正确显示 */
+.goods-images {
+  position: relative;
+  overflow: hidden;
+}
+
+/* 单张图片容器 */
+.single-image-container {
+  position: relative;
+  overflow: hidden;
+}
+
+/* 调整间距防止重叠 */
+.swap-section,
+.tags-section {
+  margin-top: 30rpx !important;
+}
+
+.view-count {
+  margin-top: 40rpx !important;
+  padding-top: 20rpx;
+  border-top: 1rpx solid #f0f0f0;
+  color: #999;
+  font-size: 26rpx;
 }

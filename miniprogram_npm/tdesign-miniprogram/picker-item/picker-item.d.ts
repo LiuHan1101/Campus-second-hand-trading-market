@@ -6,7 +6,7 @@ export default class PickerItem extends SuperComponent {
     externalClasses: string[];
     properties: import("./type").TdPickerItemProps;
     observers: {
-        'options, pickerKeys'(): void;
+        'options, keys'(): void;
     };
     data: {
         prefix: string;
@@ -16,11 +16,7 @@ export default class PickerItem extends SuperComponent {
         value: string;
         curIndex: number;
         columnIndex: number;
-        pickerKeys: {
-            value: string;
-            label: string;
-            icon: string;
-        };
+        keys: {};
         formatOptions: PickerItemOption[];
         enableVirtualScroll: boolean;
         visibleOptions: any[];

@@ -25,10 +25,10 @@
     "navigationBarTextStyle": "black"  
   },
   "tabBar": {
-    "color": "#8C7B6C",
-    "selectedColor": "#E8B4B8",
+    "color": "#f8b400",
+    "selectedColor": "#b3e06c",
     "backgroundColor": "#ffffff",
-    "borderStyle": "white",
+    "borderStyle": "black",
     "list": [
       {
         "pagePath": "pages/index/index",

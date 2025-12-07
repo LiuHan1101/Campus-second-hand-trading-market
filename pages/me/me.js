@@ -55,8 +55,9 @@ Page({
     userOpenId: null
   },
 
-  onLoad() {
+  onLoad(options) {
     // 初始化时加载用户信息
+    this.setData({ loading: true });
     this.loadUserInfoFromDatabase();
     this.loadUserStats();
   },
@@ -64,6 +65,15 @@ Page({
   onShow() {
     // 每次页面显示时重新加载数据
     this.loadUserInfoFromDatabase();
+    this.loadUserStats();    
+    // 在页面加载完成后立即刷新
+    window.onload = function() {
+    location.reload();
+};
+  },
+  onPullDownRefresh: function() {
+    // 下拉刷新时也重新加载
+    wx.stopPullDownRefresh();
     this.loadUserStats();
   },
 
@@ -251,7 +261,7 @@ Page({
     return diffDays >= 0 ? diffDays + 1 : 0;
   },
 
-// 加载用户统计数据
+// 加载用户统计数据 - 优化版
 async loadUserStats() {
   try {
     const userInfo = wx.getStorageSync('userInfo');
@@ -261,11 +271,12 @@ async loadUserStats() {
       console.log('未登录，跳过加载统计数据');
       this.setData({
         stats: {
-          published: 0,
-          inProgress: 0,
-          completed: 0,
-          favorites: 0
-        }
+          published: '点',
+          inProgress: '击',
+          completed: '加',
+          favorites: '载'
+        },
+        statsLoaded: true
       });
       return;
     }
@@ -273,172 +284,159 @@ async loadUserStats() {
     console.log('开始加载统计数据，用户openid:', openid);
     
     const db = wx.cloud.database();
-    let stats = {
-      published: 0,
-      inProgress: 0,
-      completed: 0,
-      favorites: 0
-    };
     
-    // 1. 获取已发布商品数量（我发布的商品）
-    try {
-      console.log('查询已发布商品...');
+    // 使用 wx.nextTick 确保在渲染后执行
+    wx.nextTick(async () => {
+      // 并行执行所有查询
+      const [
+        publishedCount,
+        inProgressCount,
+        completedCount,
+        favoritesCount
+      ] = await Promise.allSettled([
+        this.getPublishedCount(openid, db),
+        this.getInProgressCount(openid, db),
+        this.getCompletedCount(openid, db),
+        this.getFavoritesCount(openid, db)
+      ]);
       
-      // 尝试多种用户字段查询
-      let publishedRes;
-      try {
-        // 尝试按 _openid 查询
-        publishedRes = await db.collection('POST')
-          .where({
-            _openid: openid,
-            deleted: db.command.neq(true)
-          })
-          .count();
-      } catch (e1) {
-        console.log('_openid查询失败，尝试publisherOpenid:', e1);
-        try {
-          // 尝试按 publisherOpenid 查询
-          publishedRes = await db.collection('POST')
-            .where({
-              publisherOpenid: openid,
-              deleted: db.command.neq(true)
-            })
-            .count();
-        } catch (e2) {
-          console.log('publisherOpenid查询失败，尝试混合查询:', e2);
-          // 混合查询
-          const res1 = await db.collection('POST')
-            .where({
-              _openid: openid,
-              deleted: db.command.neq(true)
-            })
-            .count();
-          const res2 = await db.collection('POST')
-            .where({
-              publisherOpenid: openid,
-              deleted: db.command.neq(true)
-            })
-            .count();
-          publishedRes = { total: res1.total + res2.total };
-        }
-      }
+      // 构建最终统计数据
+      const stats = {
+        published: publishedCount.status === 'fulfilled' ? publishedCount.value : "...",
+        inProgress: inProgressCount.status === 'fulfilled' ? inProgressCount.value :"...",
+        completed: completedCount.status === 'fulfilled' ? completedCount.value : "...",
+        favorites: favoritesCount.status === 'fulfilled' ? favoritesCount.value : "..."
+      };
       
-      stats.published = publishedRes.total || 0;
-      console.log('已发布商品数量:', stats.published);
-    } catch (publishedError) {
-      console.error('查询已发布商品失败:', publishedError);
-    }
-    
-    // 2. 获取进行中商品数量
-    try {
-      console.log('查询进行中商品...');
-      const inProgressRes = await db.collection('POST')
-        .where({
-          _openid: openid,
-          status: 'in_progress',
-          deleted: db.command.neq(true)
-        })
-        .count();
-      stats.inProgress = inProgressRes.total || 0;
-      console.log('进行中商品数量:', stats.inProgress);
-    } catch (inProgressError) {
-      console.error('查询进行中商品失败:', inProgressError);
-    }
-    
-    // 3. 获取收藏数量（我收藏的商品） - 【重点修复】
-    try {
-      console.log('查询收藏数量...');
+      console.log('最终统计数据:', stats);
       
-      // 方法1：直接查询favorites集合
-      try {
-        const favoritesRes = await db.collection('favorites')
-          .where({
-            userId: openid
-          })
-          .count();
-        stats.favorites = favoritesRes.total || 0;
-        console.log('从favorites集合获取收藏数量:', stats.favorites);
-      } catch (favoritesError) {
-        console.error('查询favorites集合失败:', favoritesError);
-        
-        // 如果favorites集合不存在，使用备用方案
-        if (favoritesError.errCode === -502005) {
-          console.log('favorites集合不存在，尝试备用方案...');
-          
-          // 方法2：通过POST集合查询收藏的商品（假设商品有favoriteBy字段）
-          try {
-            const postsRes = await db.collection('POST')
-              .where({
-                'favoriteBy': openid,
-                deleted: db.command.neq(true)
-              })
-              .count();
-            stats.favorites = postsRes.total || 0;
-            console.log('从POST集合获取收藏数量:', stats.favorites);
-          } catch (postError) {
-            console.error('备用方案也失败:', postError);
-            
-            // 方法3：使用本地存储
-            const localFavorites = wx.getStorageSync('favorites') || [];
-            if (Array.isArray(localFavorites)) {
-              stats.favorites = localFavorites.length;
-              console.log('从本地存储获取收藏数量:', stats.favorites);
-            }
-          }
-        }
-      }
-      
-      // 如果收藏数量为0，检查本地存储作为备份
-      if (stats.favorites === 0) {
-        const localFavorites = wx.getStorageSync('favorites') || [];
-        if (Array.isArray(localFavorites) && localFavorites.length > 0) {
-          stats.favorites = localFavorites.length;
-          console.log('从本地存储备份获取收藏数量:', stats.favorites);
-        }
-      }
-      
-    } catch (error) {
-      console.error('获取收藏数量主流程失败:', error);
-      // 最终备份：使用本地存储
-      const localFavorites = wx.getStorageSync('favorites') || [];
-      stats.favorites = localFavorites.length;
-      console.log('使用本地存储作为最终收藏数量:', stats.favorites);
-    }
-    
-    // 4. 获取已成交数量
-    try {
-      console.log('查询已成交商品...');
-      const completedRes = await db.collection('POST')
-        .where({
-          _openid: openid,
-          status: 'completed',
-          deleted: db.command.neq(true)
-        })
-        .count();
-      stats.completed = completedRes.total || 0;
-      console.log('已成交商品数量:', stats.completed);
-    } catch (completedError) {
-      console.error('查询已成交商品失败:', completedError);
-    }
-    
-    console.log('最终统计数据:', stats);
-    
-    // 更新页面数据
-    this.setData({ stats });
-    
-    // 更新菜单徽章
-    this.updateMenuBadges();
+
+      // 在加载统计数据后强制更新
+this.setData({ 
+  stats: stats,
+  'stats.published': stats.published,
+  'stats.inProgress': stats.inProgress,
+  'stats.completed': stats.completed,
+  'stats.favorites': stats.favorites,
+  statsLoaded: true
+}, () => {
+  console.log('统计数据已更新并渲染');
+});
+
+      // 更新菜单徽章
+      this.updateMenuBadges();
+    });
     
   } catch (error) {
     console.error('加载统计数据失败:', error);
     this.setData({
       stats: {
-        published: 0,
-        inProgress: 0,
-        completed: 0,
-        favorites: 0
-      }
+        published: "...",
+        inProgress: "...",
+        completed: "...",
+        favorites: "..."
+      },
+      statsLoaded: true
     });
+  }
+},
+
+// 获取已发布商品数量的方法
+async getPublishedCount(openid, db) {
+  try {
+    let publishedRes;
+    
+    // 尝试多种用户字段查询
+    try {
+      publishedRes = await db.collection('POST')
+        .where({
+          _openid: openid,
+          deleted: db.command.neq(true)
+        })
+        .count();
+    } catch (e) {
+      publishedRes = await db.collection('POST')
+        .where({
+          publisherOpenid: openid,
+          deleted: db.command.neq(true)
+        })
+        .count();
+    }
+    
+    return publishedRes.total || 0;
+  } catch (error) {
+    console.error('获取已发布商品数量失败:', error);
+    return 0;
+  }
+},
+
+// 获取进行中商品数量的方法
+async getInProgressCount(openid, db) {
+  try {
+    const res = await db.collection('POST')
+      .where({
+        _openid: openid,
+        status: 'inProgress',
+        deleted: db.command.neq(true)
+      })
+      .count();
+    return res.total || 0;
+  } catch (error) {
+    console.error('获取进行中商品数量失败:', error);
+    return 0;
+  }
+},
+
+// 获取已成交数量的方法
+async getCompletedCount(openid, db) {
+  try {
+    const res = await db.collection('POST')
+      .where({
+        _openid: openid,
+        status: 'completed',
+        deleted: db.command.neq(true)
+      })
+      .count();
+    return res.total || 0;
+  } catch (error) {
+    console.error('获取已成交商品数量失败:', error);
+    return 0;
+  }
+},
+
+// 获取收藏数量的方法
+async getFavoritesCount(openid, db) {
+  try {
+    // 方法1：查询favorites集合
+    try {
+      const res = await db.collection('favorites')
+        .where({ userId: openid })
+        .count();
+      if (res.total > 0) return res.total;
+    } catch (e) {
+      // 如果favorites集合不存在，尝试其他方法
+    }
+    
+    // 方法2：通过POST集合查询
+    try {
+      const res = await db.collection('POST')
+        .where({
+          'favoriteBy': openid,
+          deleted: db.command.neq(true)
+        })
+        .count();
+      if (res.total > 0) return res.total;
+    } catch (e) {
+      // 继续尝试
+    }
+    
+    // 方法3：本地存储
+    const localFavorites = wx.getStorageSync('favorites') || [];
+    return localFavorites.length;
+    
+  } catch (error) {
+    console.error('获取收藏数量失败:', error);
+    return 0;
   }
 },
 
@@ -519,19 +517,53 @@ async loadUserStats() {
     });
   },
 
-  // 点击用户信息区域 - 唯一进入个人主页的入口
+
   onUserInfoTap() {
-    console.log('跳转到个人主页');
+
     
-    // 直接跳转到个人主页
+    // 检查登录状态
+    const token = wx.getStorageSync('token');
+    const isLoggedIn = token && token !== '';
+    
+    if (isLoggedIn) {
+      // 已登录，跳转到个人主页
+      this.navigateToProfile();
+    } else {
+      // 未登录，跳转到登录页面，并传递回调信息
+      this.navigateToLogin();
+    }
+  },
+  
+  // 跳转到个人主页
+  navigateToProfile() {
+    console.log('跳转到个人主页');
     wx.navigateTo({
       url: '/pages/me/profile/profile',
       success: (res) => {
-        console.log('跳转成功:', res);
+        console.log('跳转到个人主页成功:', res);
       },
       fail: (err) => {
-        console.error('跳转失败:', err);
+        console.error('跳转到个人主页失败:', err);
         this.showNavigationError('个人主页', err);
+      }
+    });
+  },
+  
+  // 跳转到登录页面
+  navigateToLogin() {
+    // 获取当前页面路径作为登录后的回调
+    const pages = getCurrentPages();
+    const currentPage = pages[pages.length - 1];
+    const currentPath = '/' + currentPage.route;
+    
+    wx.navigateTo({
+      url: `/pages/login/login?redirect=${encodeURIComponent(currentPath)}`,
+      success: (res) => {
+        console.log('跳转到登录页面成功:', res);
+      },
+      fail: (err) => {
+        console.error('跳转到登录页面失败:', err);
+        this.showNavigationError('登录页面', err);
       }
     });
   },
@@ -594,5 +626,7 @@ async loadUserStats() {
       path: '/pages/index/index',
       imageUrl: '/images/share-logo.png'
     };
+    
   }
+  
 });

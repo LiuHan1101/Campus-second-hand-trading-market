@@ -409,7 +409,144 @@ async loadGoodsList() {
     };
     return messageMap[type] || messageMap.default;
   },
+// 价格格式化函数
+formatPrice(price) {
+  // 处理空值或非数字
+  if (price === null || price === undefined || price === '') {
+    return {
+      display: '0',
+      className: ''
+    };
+  }
+  
+  // 转换为数字
+  const num = Number(price);
+  if (isNaN(num)) {
+    return {
+      display: '0',
+      className: ''
+    };
+  }
+  
+  // 处理0和负数
+  if (num === 0) {
+    return {
+      display: '0',
+      className: ''
+    };
+  }
+  
+  const isNegative = num < 0;
+  const absNum = Math.abs(num);
+  const numStr = absNum.toString();
+  
+  // 判断使用哪种显示方式
+  if (absNum >= 1e12) { // 万亿以上：科学计数法
+    return this.formatScientific(num, isNegative);
+    
+  } else if (absNum >= 1e8) { // 亿以上：亿单位
+    return this.formatWithUnit(absNum, isNegative, 1e8, '亿');
+    
+  } else if (absNum >= 1e4) { // 万以上：万单位
+    return this.formatWithUnit(absNum, isNegative, 1e4, '万');
+    
+  } else if (absNum >= 1e3) { // 千以上：千位分隔符
+    return this.formatWithCommas(num, isNegative);
+    
+  } else { // 普通数字
+    return this.formatNormal(num, isNegative);
+  }
+},
 
+// 科学计数法格式化
+formatScientific(num, isNegative) {
+  // 转换为科学计数法：1.23e+15 → 1.23×10¹⁵
+  const scientific = Math.abs(num).toExponential(2);
+  const [coefficient, exponent] = scientific.split('e');
+  
+  // 去掉尾随的0
+  const cleanCoefficient = parseFloat(coefficient).toString();
+  
+  // 构建显示字符串
+  const sign = isNegative ? '−' : ''; // 使用减号符号
+  const display = `${sign}${cleanCoefficient}×10${this.formatExponent(exponent)}`;
+  
+  return {
+    display,
+    className: 'scientific'
+  };
+},
+
+// 格式化指数为上标
+formatExponent(exponent) {
+  const expNum = parseInt(exponent.replace('+', ''));
+  const superscriptMap = {
+    '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴',
+    '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹',
+    '+': '⁺', '-': '⁻'
+  };
+  
+  // 将数字转换为上标
+  return expNum.toString().split('').map(char => superscriptMap[char] || char).join('');
+},
+
+// 带单位格式化（万/亿）
+formatWithUnit(absNum, isNegative, divisor, unit) {
+  const value = absNum / divisor;
+  let displayValue;
+  
+  if (value >= 100) {
+    // 超过100，显示整数
+    displayValue = Math.round(value);
+  } else if (value >= 10) {
+    // 10-100，显示1位小数
+    displayValue = value.toFixed(1);
+  } else {
+    // 小于10，显示2位小数
+    displayValue = value.toFixed(2);
+  }
+  
+  // 去掉尾随的.0
+  if (displayValue.endsWith('.00')) {
+    displayValue = displayValue.slice(0, -3);
+  } else if (displayValue.endsWith('0')) {
+    displayValue = displayValue.slice(0, -1);
+  }
+  
+  const sign = isNegative ? '-' : '';
+  return {
+    display: `${sign}${displayValue}${unit}`,
+    className: value >= 100 ? 'long-price' : ''
+  };
+},
+
+// 千位分隔符格式化
+formatWithCommas(num, isNegative) {
+  const absNum = Math.abs(num);
+  const sign = isNegative ? '-' : '';
+  
+  // 使用中文千位分隔符
+  const display = sign + absNum.toLocaleString('zh-CN');
+  
+  // 根据长度决定样式类
+  const length = absNum.toString().length;
+  return {
+    display,
+    className: length > 6 ? 'long-price' : length > 4 ? '' : ''
+  };
+},
+
+// 普通数字格式化
+formatNormal(num, isNegative) {
+  const display = isNegative ? `-${Math.abs(num)}` : num.toString();
+  
+  // 根据长度决定是否需要缩小
+  const length = Math.abs(num).toString().length;
+  return {
+    display,
+    className: length > 3 ? '' : ''
+  };
+},
 // 处理商品数据 - 根据你提供的实际数据结构修改
 processGoodsData(goodsList) {
   return goodsList.map(item => {
@@ -545,27 +682,13 @@ getTransactionTypeText(transactionType) {
       wx.showToast({
         title: '商品信息错误',
         icon: 'none'
-      });
+      });   
+      console.log('点击商品，ID:', id, '索引:', index);
       return;
     }
     
-    console.log('点击商品，ID:', id, '索引:', index);
-    
-    // 如果是收藏页面，需要传递完整的商品数据
-    if (this.data.type === 'favorites') {
-      const goods = this.data.goodsList[index];
-      const goodsData = encodeURIComponent(JSON.stringify(goods));
-      wx.navigateTo({
-        url: `/pages/detail/detail?id=${id}&goodsData=${goodsData}`,
-        fail: (err) => {
-          console.error('跳转失败:', err);
-          wx.showToast({
-            title: '跳转失败',
-            icon: 'none'
-          });
-        }
-      });
-    } else {
+
+ else {
       wx.navigateTo({
         url: `/pages/detail/detail?id=${id}`,
         fail: (err) => {
@@ -808,4 +931,8 @@ refreshHomePage() {
     console.error('刷新主页失败:', error);
   }
 }
+
+
+
+
 });

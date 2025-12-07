@@ -72,10 +72,12 @@
       <text class="form-label">个人标签</text>
       <view class="tags-edit-section" style="position: relative; left: 24rpx; top: 33rpx">
         <!-- 当前标签展示 -->
+        <!-- 当前标签展示 -->
         <view class="tags-list-edit">
-          <view class="tag-edit-item" wx:for="{{tags}}" wx:key="index" data-index="{{index}}">
+          <view class="tag-edit-item" wx:for="{{tags}}" wx:key="index">
             <text class="tag-text">{{item}}</text>
-            <text class="tag-remove" bindtap="onRemoveTag">×</text>
+            <!-- 添加 data-index 属性 -->
+            <text class="tag-remove" bindtap="onRemoveTag" data-index="{{index}}">×</text>
           </view>
         </view>
         
@@ -84,11 +86,10 @@
           <input style="height: 83rpx; display: block; box-sizing: border-box; position: relative; left: 0rpx; top: 0rpx" 
             class="tag-input" 
             type="text" 
-            placeholder="输入标签后按回车添加" 
+            placeholder="不超过六个字，输入标签后按回车添加" 
             value="{{tagInput}}"
             bindinput="onTagInput"
             bindconfirm="onAddTag"
-            maxlength="6"
           />
           
         </view>

@@ -140,6 +140,25 @@ Page({
   
   onLoad(options) {
     console.log('聊天参数:', options);
+    // 新增：处理交易确认消息
+    if (options.chatData) {
+      try {
+        const chatData = JSON.parse(decodeURIComponent(options.chatData));
+        // 如果是交易确认消息，显示专用气泡
+        if (chatData.isTransactionConfirm && chatData.initialMessage) {
+          this.setData({
+            transactionInfo: {
+              message: chatData.initialMessage,
+              postId: chatData.postId,
+              postTitle: chatData.postTitle
+            },
+            showTransactionConfirmBubble: true
+          });
+        }
+      } catch (error) {
+        console.error('解析交易确认数据失败:', error);
+      }
+    }
     
     // 初始化云开发
     wx.cloud.init({
@@ -997,6 +1016,41 @@ Page({
       comment: ''
     });
   },
+
+  async confirmTransaction() {
+    const { transactionInfo } = this.data;
+    if (!transactionInfo) return;
+    
+    // 隐藏交易确认气泡
+    this.setData({ showTransactionConfirmBubble: false });
+    
+    // 获取当前用户头像
+    const avatarUrl = this.data.currentUserInfo.avatar;
+    
+    // 添加确认交易确认消息到聊天记录
+    const confirmMessage = {
+      text: transactionInfo.message,
+      sender: 'sent',
+      time: this.formatTime(new Date()),
+      avatar: avatarUrl
+    };
+    
+    // 更新消息列表
+    const updated = this.decorateAppend([...this.data.messages], confirmMessage);
+    this.setData({ messages: updated });
+    
+    // 发送消息到后端
+    await this.sendMessage(transactionInfo.message);
+    
+    // 交易确认后显示确认收货弹窗
+    setTimeout(async () => { // 注意async（如果环境支持）
+        console.log('开始执行确认收货弹窗逻辑'); // 加日志
+        await this.triggerConfirmBubble();
+      }, 500); 
+    
+    this.scrollToBottom();
+  },
+
 
   // 查看商品详情
   onViewProduct() {

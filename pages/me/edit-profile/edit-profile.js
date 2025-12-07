@@ -144,28 +144,37 @@ Page({
       });
     },
   
-    // 标签输入
-    onTagInput(e) {
-      this.setData({
-        tagInput: e.detail.value
-      });
-    },
+// 标签输入监听 - 修复版
+onTagInput(e) {
+  const value = e.detail.value;
+  
+  // 保存完整的输入，不截取
+  this.setData({
+    tagInput: value,  // 保存完整输入
+    tagCharCount: value.length  // 可选：记录字符数
+  });
+  
+  
+},
   
     // 添加标签
     onAddTag(e) {
-      const newTag = this.data.tagInput.trim();
-      
-      if (!newTag) {
-        return;
-      }
-      
-      if (newTag.length > 6) {
+      const oldTag = this.data.tagInput.trim();
+
+      if (!oldTag) {
         wx.showToast({
-          title: '标签不能超过6个字符',
+          title: '请输入标签内容',
           icon: 'none'
         });
         return;
       }
+      
+      // 保存时自动截取前6个字符
+      const newTag = oldTag.length > 6 ? oldTag.slice(0, 6) : oldTag;
+      
+      
+      // 后续代码可以使用 newTag 变量
+      console.log('处理后的标签:', newTag);
       
       if (this.data.tags.length >= 5) {
         wx.showToast({
@@ -192,16 +201,55 @@ Page({
       });
     },
   
-    // 移除标签
-    onRemoveTag(e) {
-      const index = e.currentTarget.dataset.index;
-      const updatedTags = [...this.data.tags];
-      updatedTags.splice(index, 1);
-      
-      this.setData({
-        tags: updatedTags
-      });
-    },
+// 移除标签
+onRemoveTag(e) {
+  // 确保从事件对象中获取索引
+  const index = e.currentTarget.dataset.index;
+  
+  if (index === undefined || index === null) {
+    console.error('移除标签失败：未获取到索引');
+    wx.showToast({
+      title: '操作失败',
+      icon: 'none'
+    });
+    return;
+  }
+  
+  console.log('要移除的标签索引:', index, '当前标签:', this.data.tags);
+  
+  // 复制标签数组
+  const updatedTags = [...this.data.tags];
+  
+  // 检查索引是否有效
+  if (index < 0 || index >= updatedTags.length) {
+    console.error('索引无效:', index, '数组长度:', updatedTags.length);
+    wx.showToast({
+      title: '标签不存在',
+      icon: 'none'
+    });
+    return;
+  }
+  
+  // 获取要移除的标签内容（用于提示）
+  const removedTag = updatedTags[index];
+  
+  // 移除标签
+  updatedTags.splice(index, 1);
+  
+  // 更新数据
+  this.setData({
+    tags: updatedTags
+  });
+  
+  // 提示用户
+  wx.showToast({
+    title: `已移除标签`,
+    icon: 'success',
+    duration: 1500
+  });
+  
+  console.log('移除后的标签:', updatedTags);
+},
   
     // 选择学院
     onCollegeChange(e) {

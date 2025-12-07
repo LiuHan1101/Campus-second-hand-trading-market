@@ -1,3 +1,4 @@
+import { ImageProps } from '../image/index';
 export interface TdImageViewerProps {
     backgroundColor?: {
         type: StringConstructor;
@@ -10,6 +11,10 @@ export interface TdImageViewerProps {
     deleteBtn?: {
         type: null;
         value?: string | boolean | object;
+    };
+    imageProps?: {
+        type: ObjectConstructor;
+        value?: ImageProps;
     };
     images?: {
         type: ArrayConstructor;

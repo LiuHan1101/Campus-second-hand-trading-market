@@ -21,7 +21,7 @@
             <scroll-view class="category-list" scroll-y enable-flex>
                 <view wx:for="{{categoryList}}" 
                       wx:key="value" 
-                      class="category-item {{contentSidebar === item.value ? 'active' : ''}} {{item.value === 'all' ? 'all' : ''}}"
+                      class="category-item {{contentSidebar === item.value ? 'active' : ''}} {{item.value === '全部' ? 'all' : ''}}"
                       data-value="{{item.value}}"
                       bindtap="switchCategory">
                     <text>{{item.label}}</text>

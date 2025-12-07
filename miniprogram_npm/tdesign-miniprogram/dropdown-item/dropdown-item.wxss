@@ -15,6 +15,4 @@
 .t-dropdown-item__checkbox-group,.t-dropdown-item__radio-group{display:grid;grid-gap:24rpx;}
 .t-dropdown-item__radio-group{display:grid;grid-gap:0rpx;}
 .t-dropdown-item__checkbox-group{padding:32rpx;}
-.t-dropdown-item__tree-item{height:var(--td-tree-item-height,96rpx);line-height:var(--td-tree-item-height,96rpx);font-size:var(--td-tree-item-font-size,32rpx);padding-left:32rpx;}
-.t-dropdown-item__tree-item--active{color:var(--td-tree-item-active-color,var(--td-brand-color,var(--td-primary-color-7,#0052d9)));}
 .t-dropdown-item__mask{position:fixed;width:100vh;top:0;left:0;}

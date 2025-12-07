@@ -355,12 +355,14 @@ Page({
   // 跳转到详情页
 goToDetail(e) {
   const id = e.currentTarget.dataset.id;
-  const { cashGoodsList, swapGoodsList } = this.data;
+   const { cashGoodsList, swapGoodsList } = this.data;
   const allGoods = [...cashGoodsList, ...swapGoodsList];
   const goods = allGoods.find(item => item.id === id);
 
   if (goods) {
-    // 【关键修改】重新构建传递的数据，使用英文值
+    // 传递商品数据，包含完整的用户信息
+      const goodsData = encodeURIComponent(JSON.stringify(goods));
+      // 【关键修改】重新构建传递的数据，使用英文值
     const goodsDataToSend = {
       ...goods,
       // 使用原始英文值，而不是首页显示的中文值
@@ -375,14 +377,15 @@ goToDetail(e) {
     console.log('首页显示的中文值:', goods.transactionType);
     console.log('传递的英文值:', goodsDataToSend.transactionType);
     
-    const goodsData = encodeURIComponent(JSON.stringify(goodsDataToSend));
+    const encodedGoodsData = encodeURIComponent(JSON.stringify(goodsDataToSend));
+
+    // 同时修改下面的使用处：
     wx.navigateTo({
-      url: `/pages/detail/detail?id=${id}&goodsData=${goodsData}`
+      url: `/pages/detail/detail?id=${id}&goodsData=${encodedGoodsData}`
     });
   }
 },
-
-  // 格式化时间函数 - 使用相对时间显示
+// 格式化时间函数 - 使用相对时间显示
   formatTime(createTime) {
     if (!createTime) return '';
     
@@ -404,8 +407,7 @@ goToDetail(e) {
       if (!date || isNaN(date.getTime())) {
         return '';
       }
-      
-      const now = new Date();
+       const now = new Date();
       const diffTime = Math.abs(now.getTime() - date.getTime());
       const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
       
@@ -421,12 +423,12 @@ goToDetail(e) {
       } else {
         const month = (date.getMonth() + 1).toString().padStart(2, '0');
         const day = date.getDate().toString().padStart(2, '0');
-        return `${month}-${day}`;
+          return `${month}-${day}`;
       }
-    } catch (error) {
+       } catch (error) {
       console.error('格式化时间出错:', error);
       return '';
-    }
+       }
   },
   // 下拉刷新
   onPullDownRefresh() {

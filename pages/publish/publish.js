@@ -480,84 +480,130 @@ Page({
       throw error;
     }
   },
-  
-  // 修改发布提交逻辑
-  async onSubmit() {
-    if (this.data.isSubmitting) return;
-    if (!this.validateForm()) return;
-  
-    this.setData({ isSubmitting: true });
-    wx.showLoading({ title: '发布中...', mask: true });
-  
+// 修改发布提交逻辑 - 简化版
+async onSubmit() {
+  if (this.data.isSubmitting) return;
+  if (!this.validateForm()) return;
+
+  this.setData({ isSubmitting: true });
+  wx.showLoading({ title: '发布中...', mask: true });
+
+  try {
+    const db = wx.cloud.database();
+    
+    console.log('发布前的表单数据:', this.data.formData);
+    
+    // 1. 上传图片到云存储
+    let imageFileIDs = [];
+    if (this.data.formData.images && this.data.formData.images.length > 0) {
+      imageFileIDs = await this.uploadImages(this.data.formData.images);
+    }
+    
+    console.log('上传后的图片FileIDs:', imageFileIDs);
+
+    // 2. 获取当前用户信息（从users数据库）
+    let userInfo = {};
+    
     try {
-      const db = wx.cloud.database();
+      // 获取当前用户的openid
+      const cloudRes = await wx.cloud.callFunction({
+        name: 'login'
+      });
+      const openid = cloudRes.result.openid || '';
       
-      console.log('发布前的表单数据:', this.data.formData);
+      if (openid) {
+        // 从users数据库查询当前用户信息
+        const userRes = await db.collection('users')
+          .where({ openid: openid })
+          .get();
+        
+        if (userRes.data.length > 0) {
+          userInfo = userRes.data[0];
+          console.log('从users数据库获取用户信息成功:', userInfo);
+        } else {
+          console.warn('users数据库中未找到用户，使用默认信息');
+          userInfo = {
+            nickname: '上财同学',
+            avatar: '/images/avatar.png'
+          };
+        }
+      }
+    } catch (error) {
+      console.warn('获取用户信息失败:', error);
+      userInfo = {
+        nickname: '上财同学',
+        avatar: '/images/avatar.png'
+      };
+    }
+    
+    // 3. 准备商品数据 - 只保留必要字段
+    const goodsData = {
+      title: this.data.formData.title,
+      description: this.data.formData.description,
+      images: imageFileIDs,
+      categories: this.data.formData.categories || [],
+      customTags: this.data.formData.customTags || [],
+      transactionType: this.data.formData.transactionType,
+      price: this.data.formData.transactionType === 'swap' ? 0 : parseFloat(this.data.formData.price),
+      expectedSwap: this.data.formData.expectedSwap || '',
+      status: this.data.formData.switch === 'wish' ? 'wishing' : 'selling',
+      createTime: db.serverDate(),
+      updateTime: db.serverDate(),
+      switch: this.data.formData.switch,
+      viewCount: 0,
+      favoriteCount: 0,
       
-      // 1. 上传图片到云存储
-      let imageFileIDs = [];
-      if (this.data.formData.images && this.data.formData.images.length > 0) {
-        imageFileIDs = await this.uploadImages(this.data.formData.images);
+      // 关键：只保存 userInfo，不保存 user（重复字段）
+      // 根据你的数据结构，使用 userInfo 字段
+      userInfo: {
+        nickname: userInfo.nickname || userInfo.nickName || '上财同学',
+        avatar: userInfo.avatar || userInfo.avatarUrl || '/images/avatar.png',
+        // 其他可选字段，根据你的需要添加
+        college: userInfo.college || '',
+        isVerified: userInfo.isVerified || false
       }
       
-      console.log('上传后的图片FileIDs:', imageFileIDs);
-  
-      // 2. 准备商品数据（包含分类标签和自定义标签）
-      const goodsData = {
-        title: this.data.formData.title,
-        description: this.data.formData.description,
-        images: imageFileIDs, // 使用云文件ID
-        categories: this.data.formData.categories || [], // 包含预设标签和自定义标签
-        customTags: this.data.formData.customTags || [], // 单独存储自定义标签
-        transactionType: this.data.formData.transactionType,
-        price: this.data.formData.transactionType === 'swap' ? 0 : parseFloat(this.data.formData.price),
-        expectedSwap: this.data.formData.expectedSwap || '',
-        status: 'selling',
-        createTime: db.serverDate(),
-        switch: this.data.formData.switch,
-        viewCount: 0,
-        likeCount: 0,
-        userInfo: {
-          nickname: '测试用户', // 可以替换为真实用户信息
-          avatar: '/images/avatar.png'
-        }
-      };
-  
-      console.log('最终保存的商品数据:', goodsData);
+      // 注意：不保存 _openid（系统自动添加）
+      // 不保存 publisherOpenid（如果需要可以通过 _openid 获取）
+      // 不保存 user 字段（重复）
+    };
 
-      // 3. 保存到数据库
-      const result = await db.collection('POST').add({
-        data: goodsData
-      });
+    console.log('最终保存的商品数据:', goodsData);
+    console.log('验证 - 用户昵称:', goodsData.userInfo.nickname);
 
-      console.log('发布成功，文档ID:', result._id);
-      
-      wx.hideLoading();
-      wx.showToast({
-        title: '发布成功',
-        icon: 'success',
-        duration: 2000
-      });
+    // 4. 保存到数据库
+    const result = await db.collection('POST').add({
+      data: goodsData
+    });
 
-      // 重置表单
-      this.resetForm();
-      
-      // 返回首页
-      setTimeout(() => {
-        wx.navigateBack();
-      }, 1500);
+    console.log('发布成功，文档ID:', result._id);
+    
+    wx.hideLoading();
+    wx.showToast({
+      title: '发布成功',
+      icon: 'success',
+      duration: 2000
+    });
 
-    } catch (error) {
-      console.error('发布失败:', error);
-      wx.hideLoading();
-      wx.showToast({
-        title: '发布失败: ' + error.message,
-        icon: 'none'
-      });
-    } finally {
-      this.setData({ isSubmitting: false });
-    }
-  },
+    // 重置表单
+    this.resetForm();
+    
+    // 返回首页
+    setTimeout(() => {
+      wx.navigateBack();
+    }, 1500);
+
+  } catch (error) {
+    console.error('发布失败:', error);
+    wx.hideLoading();
+    wx.showToast({
+      title: '发布失败: ' + error.message,
+      icon: 'none'
+    });
+  } finally {
+    this.setData({ isSubmitting: false });
+  }
+},
 
   // 重置表单
   resetForm() {

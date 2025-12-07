@@ -1,30 +1,30 @@
 // pages/wishpool/wishpool.js
 Page({
   data: {
-    activeTab: 'all',
+    activeTab: '全部',
     searchValue: '',
     wishList: [], // 当前分类的愿望列表
     isLoading: false,
     currentCategoryLabel: '全部',
     
     // 分类列表 - 在所有分类之前添加"全部"
-    contentSidebar: 'all',
+    contentSidebar: '全部',
     categoryList: [
-      { label: '全部', value: 'all' },
-      { label: '图书教材', value: 'books' },
-      { label: '数码产品', value: 'electronics' },
-      { label: '服饰鞋包', value: 'clothing' },
-      { label: '生活用品', value: 'daily' },
-      { label: '运动器材', value: 'sports' },
-      { label: '美妆个护', value: 'beauty' },
-      { label: '宿舍神器', value: 'dorm' },
-      { label: '学习用品', value: 'study' },
-      { label: '其他', value: 'other' }
+      { label: '全部', value: '全部' },
+      { label: '图书教材', value: '图书教材' },
+      { label: '数码产品', value: '数码产品' },
+      { label: '服饰鞋包', value: '服饰鞋包' },
+      { label: '生活用品', value: '生活用品' },
+      { label: '运动器材', value: '运动器材' },
+      { label: '美妆个护', value: '美妆个护' },
+      { label: '宿舍神器', value: '宿舍神器' },
+      { label: '学习用品', value: '学习用品' },
+      { label: '其他', value: '其他' }
     ]
   },
 
   onLoad() {
-    this.loadWishesByCategory('all'); // 默认加载"全部"
+    this.loadWishesByCategory('全部'); // 默认加载"全部"
   },
 
   onShow() {
@@ -34,18 +34,17 @@ Page({
   // 搜索功能 - 跳转到search页面
   onSearch(e) {
     const value = e.detail.value;
-    if (value.trim()) {
+    if (value && value.trim()) {
       wx.navigateTo({
-        url: `/pages/search/search?keyword=${value}&source=wishpool`  // 添加source参数
+        url: `/pages/search/search?keyword=${encodeURIComponent(value)}&source=wishpool`
       });
     }
   },
 
-  // 跳转到搜索页面 - 修复版
+  // 跳转到搜索页面
   goToSearch() {
-    console.log('跳转到搜索页面，来源：许愿池');
     wx.navigateTo({
-      url: '/pages/search/search?source=wishpool'  // 关键修改：使用source参数
+      url: '/pages/search/search?source=wishpool'
     }).catch(err => {
       console.error('跳转失败:', err);
       wx.showToast({
@@ -59,7 +58,7 @@ Page({
   // 分类切换方法
   switchCategory(e) {
     const category = e.currentTarget.dataset.value;
-    console.log('切换分类:', category);
+    if (!category) return;
     
     this.setData({
       contentSidebar: category,
@@ -72,6 +71,8 @@ Page({
   // 组件切换方法
   onContentSideBarChange(e) {
     const category = e.detail.value;
+    if (!category) return;
+    
     this.setData({
       contentSidebar: category
     });
@@ -97,7 +98,7 @@ Page({
           });
         
         // 如果不是"全部"分类，添加分类条件
-        if (category !== 'all') {
+        if (category !== '全部') {
           query = query.where({
             categories: category
           });
@@ -108,7 +109,7 @@ Page({
           .orderBy('createTime', 'desc')
           .get();
         
-        console.log(`分类 ${category} 的愿望:`, result.data);
+        console.log(`分类 ${category} 加载了 ${result.data.length} 条愿望`);
         
         if (result.data.length > 0) {
           const processedData = this.processWishesData(result.data);
@@ -148,17 +149,38 @@ Page({
 
   // 处理愿望数据格式
   processWishesData(wishesList) {
+    if (!Array.isArray(wishesList)) {
+      console.warn('wishesList 不是数组:', wishesList);
+      return [];
+    }
+    
     return wishesList.map(item => {
-      // 处理图片URL - 支持多张图片
+      console.log(`处理愿望: "${item.title}"`, {
+        图片数量: item.images ? item.images.length : 0,
+        交易类型: item.transactionType,
+        价格: item.price
+      });
+      
+      // 处理图片URL - 支持各种格式
       let allImages = [];
-      if (item.images && item.images.length > 0) {
+      
+      // 1. 处理images数组（主要字段）
+      if (item.images && Array.isArray(item.images)) {
         allImages = item.images.map(img => {
-          if (img.startsWith('cloud://') || img.startsWith('http')) {
+          if (typeof img === 'string') {
             return img;
-          } else {
-            return img;
+          } else if (typeof img === 'object' && img !== null) {
+            return img.url || img.fileID || img.src || img.path || '';
           }
-        });
+          return '';
+        }).filter(url => url && typeof url === 'string' && url.trim() !== '');
+      }
+      
+      // 处理完成后简单验证
+      if (allImages.length > 0) {
+        console.log(`  ✓ 成功提取 ${allImages.length} 张图片`);
+      } else {
+        console.log(`  ⓘ 无图片`);
       }
       
       // 处理显示图片（最多显示3张，多余在第三张显示数量）
@@ -208,7 +230,7 @@ Page({
 
   // 处理显示图片逻辑
   processDisplayImages(images) {
-    if (!images || images.length === 0) {
+    if (!images || !Array.isArray(images) || images.length === 0) {
       return { images: [], totalImages: 0 };
     }
     
@@ -353,7 +375,7 @@ Page({
     let wishes = [];
     
     // 如果是"全部"分类，合并所有分类的数据
-    if (category === 'all') {
+    if (category === '全部') {
       Object.values(allMockData).forEach(categoryWishes => {
         wishes = wishes.concat(categoryWishes);
       });
@@ -384,43 +406,52 @@ Page({
   onImageError(e) {
     const index = e.currentTarget.dataset.index;
     const imgIndex = e.currentTarget.dataset.imgIndex;
+    
+    if (index === undefined || imgIndex === undefined) {
+      console.error('图片加载失败，但缺少索引参数');
+      return;
+    }
+    
     const key = `wishList[${index}].displayImages[${imgIndex}].url`;
     this.setData({ 
       [key]: '/images/default.jpg'
     });
   },
 
-  // 跳转到愿望详情
+  // 跳转到愿望详情 - 修复跳转超时问题
   goToDetail(e) {
-    console.log('点击事件:', e);
-    
     const index = e.currentTarget.dataset.index;
-    console.log('点击的索引:', index);
-    
     const wish = this.data.wishList[index];
-    console.log('愿望数据:', wish);
     
-    if (wish) {
-        const url = `/pages/detail/detail?goodsData=${encodeURIComponent(JSON.stringify(wish))}&type=wish`;
-        console.log('跳转URL:', url);
-        
-        wx.navigateTo({
-            url: url,
-            fail: (err) => {
-                console.error('跳转失败:', err);
-                wx.showToast({
-                    title: '跳转失败',
-                    icon: 'none'
-                });
-            }
-        });
-    } else {
-        console.error('未找到愿望数据');
-        wx.showToast({
-            title: '数据加载中，请稍后',
-            icon: 'none'
-        });
+    if (!wish) {
+      console.error('未找到愿望数据，索引:', index);
+      wx.showToast({
+        title: '数据加载中，请稍后',
+        icon: 'none'
+      });
+      return;
     }
+    
+    console.log('传递给详情页的数据:', {
+      商品ID: wish.id,
+      商品标题: wish.title,
+      图片数量: wish.allImages ? wish.allImages.length : 0
+    });
+    
+    // 关键修复：不传递完整的goodsData，只传ID
+    const url = `/pages/detail/detail?id=${wish.id}&type=wish`;
+    console.log('跳转URL:', url);
+    
+    wx.navigateTo({
+      url: url,
+      fail: (err) => {
+        console.error('跳转失败:', err);
+        wx.showToast({
+          title: '跳转失败',
+          icon: 'none'
+        });
+      }
+    });
   },
 
   // 下拉刷新

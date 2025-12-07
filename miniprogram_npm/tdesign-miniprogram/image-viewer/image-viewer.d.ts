@@ -14,6 +14,10 @@ export default class ImageViewer extends SuperComponent {
             type: null;
             value?: string | boolean | object;
         };
+        imageProps?: {
+            type: ObjectConstructor;
+            value?: import("../image/type").TdImageProps;
+        };
         images?: {
             type: ArrayConstructor;
             value?: string[];

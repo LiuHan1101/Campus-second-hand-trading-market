@@ -3,7 +3,7 @@
   height: 100vh;
   background-color: #ffffff;
 }
-
+.goods-price
 /* 搜索栏 */
 .search-bar {
   margin-bottom: 30rpx;
@@ -100,8 +100,61 @@
   flex-shrink: 0;
   text-align: right;
   min-height: 40rpx;
+  
+  /* 新增：固定区域 + 智能溢出处理 */
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 120rpx;      /* 最小宽度 */
+  max-width: 200rpx;      /* 最大宽度 */
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  box-sizing: border-box;
+  padding: 0 10rpx;
+  
+  /* 设置容器尺寸，为媒体查询做准备 */
+  width: fit-content;
 }
 
+/* 响应式调整 - 使用媒体查询替代容器查询 */
+@media screen and (max-width: 400px) {
+  .goods-price {
+    max-width: 160rpx;
+    font-size: 32rpx;
+  }
+}
+
+@media screen and (max-width: 350px) {
+  .goods-price {
+    max-width: 140rpx;
+    font-size: 28rpx;
+  }
+}
+
+/* 大数字自动缩小 */
+.goods-price.long-price {
+  font-size: 30rpx;
+}
+
+.goods-price.very-long-price {
+  font-size: 26rpx;
+  letter-spacing: -0.5rpx;
+}
+
+/* 科学计数法样式 - 新增 */
+.goods-price.scientific {
+  font-size: 28rpx;
+  font-weight: 600;
+  font-family: 'Courier New', 'Consolas', monospace; /* 等宽字体更适合科学计数法 */
+}
+
+/* 科学计数法中的指数上标 */
+.goods-price .exponent {
+  font-size: 0.7em;
+  vertical-align: super;
+  margin-left: 2rpx;
+}
 /* 商品元信息（描述和时间） */
 .goods-meta {
   display: flex;

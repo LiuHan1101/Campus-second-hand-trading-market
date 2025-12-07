@@ -7,5 +7,5 @@
 .t-divider--vertical::after,.t-divider--vertical::before{border-left-width:var(--td-divider-border-width,2rpx);transform:scaleX(.5);transform-origin:center;}
 .t-divider--vertical-center{align-items:center;height:100%;}
 .t-divider--dashed{border-style:dashed;}
-.t-divider__content{font-size:var(--td-divider-content-font-size,var(--td-font-size-s,24rpx));line-height:var(--td-divider-content-line-height,40rpx);color:var(--td-divider-content-color,var(--td-text-color-placeholder,var(--td-font-gray-3,rgba(0,0,0,.4))));}
+.t-divider__content{font:var(--td-divider-content-font,var(--td-font-body-small));color:var(--td-divider-content-color,var(--td-text-color-placeholder,var(--td-font-gray-3,rgba(0,0,0,.4))));}
 .t-divider--left::before,.t-divider--right::after{max-width:60rpx;}

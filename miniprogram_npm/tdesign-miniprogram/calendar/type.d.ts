@@ -70,7 +70,7 @@ export interface TdCalendarProps {
     };
 }
 export declare type CalendarFormatType = (day: TDate) => TDate;
-export declare type TDateType = 'selected' | 'disabled' | 'start' | 'centre' | 'end' | '';
+export declare type TDateType = 'selected' | 'disabled' | 'start' | 'start-end' | 'centre' | 'end' | '';
 export interface TDate {
     date: Date;
     day: number;

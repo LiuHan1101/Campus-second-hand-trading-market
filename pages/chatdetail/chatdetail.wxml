@@ -8,7 +8,7 @@
     scroll-top="{{scrollTop}}"
     scroll-with-animation
     enable-back-to-top
-  >
+   style="height: 1354rpx; display: block; box-sizing: border-box; left: 0rpx; top: 0rpx">
     <!-- 加载提示 -->
     <view wx:if="{{isLoading}}" class="loading-container">
       <view class="loading-text">加载历史消息中...</view>
@@ -41,7 +41,18 @@
           >
             <text class="message-text">{{item.text}}</text>
           </view>
-          
+          <!-- 交易确认气泡 -->
+          <view 
+            wx:if="{{showTransactionConfirmBubble}}" 
+            class="special-bubble"
+          >
+            <view class="bubble-title">交易确认</view>
+            <view class="message-text">{{transactionInfo.message}}</view>
+            <view class="bubble-buttons">
+              <button class="bubble-btn cancel" bindtap="cancelTransaction">取消</button>
+              <button class="bubble-btn confirm" bindtap="confirmTransaction">确认</button>
+            </view>
+          </view>
           <!-- 确认收货气泡 -->
           <view 
             wx:if="{{item.isBubble && item.bubbleType === 'confirm'}}" 
@@ -141,7 +152,7 @@
   </scroll-view>
 
   <!-- 输入区域 -->
-  <view class="input-area" style="padding-bottom: {{safeAreaBottom}}px">
+  <view class="input-area" style="padding-bottom: {{safeAreaBottom}}px; position: relative; left: 0rpx; top: -22rpx">
     <view class="input-wrapper">
       <textarea
         class="message-input"
@@ -159,7 +170,7 @@
         class="send-btn {{canSend ? 'send-btn-active' : ''}}" 
         bindtap="sendMessage"
         disabled="{{!canSend}}"
-      >
+       style="width: 158rpx; display: flex; box-sizing: border-box; left: 0rpx; top: 0rpx">
         <text class="send-text">发送</text>
       </button>
     </view>
