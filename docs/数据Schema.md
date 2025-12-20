@@ -1,13 +1,5 @@
 # 数据库 Schema
 
-## 数据流转图（概览）
-参见 [docs/images/uml-dataflow.puml](docs/images/uml-dataflow.puml)。该图覆盖登录、发布/详情、交易创建与状态流转、消息与会话维护、评价与信用分同步等核心流程，展示“小程序前端 → 云函数 → 云数据库集合”的主要数据读写与约束关系。
-
-查看/导出：可用 VS Code 的 PlantUML 插件直接渲染 .puml；或使用命令行 PlantUML 将其导出 PNG/SVG 供评审与上线文档使用。
-
-PNG 版本：见 [docs/images/uml-dataflow.png](docs/images/uml-dataflow.png)。
-
-
 ## users
 - `_id`: string
 - `_openid`: string
@@ -172,7 +164,7 @@ PNG 版本：见 [docs/images/uml-dataflow.png](docs/images/uml-dataflow.png)。
 
 ---
 
-## favorites（推断）
+## favorites
 - `_id`: string
 - `_openid`: string
 - `postId`: string
@@ -192,3 +184,4 @@ PNG 版本：见 [docs/images/uml-dataflow.png](docs/images/uml-dataflow.png)。
 - 软删除：为 `reviews`/`POST` 等增加 `deleted` 字段，避免误删；配合清理任务周期性物理删除。
 - 归档与备份：对 `chat_messages`、`transactions` 定期归档到冷表或对象存储。
 - 数据一致性：涉及状态流转（交易/帖子），统一通过云函数写入并使用事务，避免端上直接写。
+
