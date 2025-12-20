@@ -1,0 +1,15 @@
+{
+  "miniprogramRoot": "miniprogram/",
+  "cloudfunctionRoot": "cloudfunctions/",
+  "setting": {
+    "cloud": true,
+    "nodeModulesPath": "cloudfunctions/",
+    "packNpmManually": true,
+    "packNpmRelationList": [
+      {
+        "packageJsonPath": "./cloudfunctions/createTransaction1/package.json",
+        "miniprogramNpmDistDir": "./cloudfunctions/createTransaction1"
+      }
+    ]
+  }
+}

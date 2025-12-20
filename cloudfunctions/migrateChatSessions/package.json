@@ -1,0 +1,12 @@
+{
+  "name": "migrateChatSessions",
+  "version": "1.0.0",
+  "description": "Migrate chat_sessions unreadCount to unread.<openid> and normalize hiddenAt",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "wx-server-sdk": "latest"
+  }
+}

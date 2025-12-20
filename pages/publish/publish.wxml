@@ -28,14 +28,20 @@
       <view class="char-count">{{formData.description.length}}/500</view>
     </view>
 
-    <!-- 图片上传 -->
+    <!-- 商品图片板块 -->
     <view class="form-group">
       <view class="form-label">商品图片</view>
       
       <!-- 图片上传区域 -->
       <view class="image-upload-container">
         <view class="image-upload {{formData.images.length > 0 ? 'active' : ''}}" bindtap="onShowImageAction">
-          <view class="upload-icon">📷</view>
+          <view class="upload-icon">
+            <image 
+              src="/images/camera.png" 
+              style="width: 100rpx; height: 100rpx;"
+              mode="aspectFit"
+            />
+          </view>
           <view class="upload-text">
             {{formData.images.length > 0 ? '继续添加图片' : '点击上传图片'}}
           </view>
@@ -65,50 +71,49 @@
       </view>
     </view>
 
-<!-- pages/publish/publish.wxml -->
-<!-- 分类选择（多选） -->
-<view class="form-group">
-  <view class="form-label">
-    商品标签
-    <text class="label-hint">（最多选3个）</text>
-  </view>
+    <!-- 商品标签板块 -->
+    <view class="form-group">
+      <view class="form-label">
+        商品标签
+        <text class="label-hint">（最多选3个）</text>
+      </view>
 
-  <!-- 已选标签显示区域 - 只在有选中标签时显示 -->
-  <view class="selected-tags" wx:if="{{formData.categories.length > 0}}">
-    <view class="selected-tags-list">
-      <view class="selected-tag-item" wx:for="{{formData.categories}}" wx:key="*this">
-        <text class="selected-tag-text">{{item}}</text>
-        <text class="selected-tag-remove" data-tag="{{item}}" bindtap="removeTag">×</text>
+      <!-- 已选标签显示区域 - 只在有选中标签时显示 -->
+      <view class="selected-tags" wx:if="{{formData.categories.length > 0}}">
+        <view class="selected-tags-list">
+          <view class="selected-tag-item" wx:for="{{formData.categories}}" wx:key="*this">
+            <text class="selected-tag-text">{{item}}</text>
+            <text class="selected-tag-remove" data-tag="{{item}}" bindtap="removeTag">×</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="category-grid">
+        <!-- 固定分类标签 - 使用动态样式对象 -->
+        <view 
+          style="{{categoryStyles[index]}}"
+          wx:for="{{categories}}"
+          wx:key="name"
+          data-index="{{index}}"
+          data-category="{{item.label}}"
+          bindtap="onCategorySelect"
+        >
+          <text class="category-label">{{item.label}}</text>
+        </view>
+        
+        <!-- 添加自定义标签按钮 -->
+        <view class="category-item custom-tag-add" bindtap="showCustomTagInput">
+          <text class="category-icon">+</text>
+          <text class="category-label">自定义</text>
+        </view>
+      </view>
+      
+      <!-- 选择数量提示 -->
+      <view class="selection-hint">
+        已选择 {{formData.categories.length}}/3 个标签
       </view>
     </view>
-  </view>
-  
 
-  <view class="category-grid">
-    <!-- 固定分类标签 - 使用动态样式对象 -->
-    <view 
-      style="{{categoryStyles[index]}}"
-      wx:for="{{categories}}"
-      wx:key="name"
-      data-index="{{index}}"
-      data-category="{{item.label}}"
-      bindtap="onCategorySelect"
-    >
-      <text class="category-label">{{item.label}}</text>
-    </view>
-    
-    <!-- 添加自定义标签按钮 -->
-    <view class="category-item custom-tag-add" bindtap="showCustomTagInput">
-      <text class="category-icon">+</text>
-      <text class="category-label">自定义</text>
-    </view>
-  </view>
-  
-  <!-- 选择数量提示 -->
-  <view class="selection-hint">
-    已选择 {{formData.categories.length}}/3 个标签
-  </view>
-</view>
     <!-- 自定义标签输入弹窗 -->
     <view wx:if="{{showCustomTagInput}}" class="custom-tag-modal">
       <view class="custom-tag-mask" bindtap="hideCustomTagInput"></view>
@@ -141,62 +146,62 @@
       </view>
     </view>
 
-  <!-- 交易方式部分 -->
-<view class="form-group">
-  <view class="form-label">交易方式</view>
-  <view class="transaction-type">
-    <!-- 现金交易 -->
-    <view 
-      class="type-option {{formData.transactionType === 'cash' ? 'active' : ''}}"
-      data-type="cash"
-      bindtap="onTypeChange"
-    >
-      <view class="type-icon">
-        <image 
-          src="/images/cash.png" 
-          style="width:50rpx;height:50rpx;"
-          mode="aspectFit"
-          class="{{formData.transactionType === 'cash' ? 'icon-active' : 'icon-inactive'}}"
-        />
+    <!-- 交易方式部分 -->
+    <view class="form-group">
+      <view class="form-label">交易方式</view>
+      <view class="transaction-type">
+        <!-- 现金交易 -->
+        <view 
+          class="type-option {{formData.transactionType === 'cash' ? 'active' : ''}}"
+          data-type="cash"
+          bindtap="onTypeChange"
+        >
+          <view class="type-icon">
+            <image 
+              src="/images/cash.png" 
+              style="width:50rpx;height:50rpx;"
+              mode="aspectFit"
+              class="{{formData.transactionType === 'cash' ? 'icon-active' : 'icon-inactive'}}"
+            />
+          </view>
+          <view class="type-label">现金交易</view>
+        </view>
+        
+        <!-- 以物换物 -->
+        <view 
+          class="type-option {{formData.transactionType === 'swap' ? 'active' : ''}}"
+          data-type="swap"
+          bindtap="onTypeChange"
+        >
+          <view class="type-icon">
+            <image 
+              src="/images/exchange.png" 
+              style="width:50rpx;height:50rpx;"
+              mode="aspectFit"
+              class="{{formData.transactionType === 'swap' ? 'icon-active' : 'icon-inactive'}}"
+            />
+          </view>
+          <view class="type-label">以物换物</view>
+        </view>
+        
+        <!-- 均可 -->
+        <view 
+          class="type-option {{formData.transactionType === 'both' ? 'active' : ''}}"
+          data-type="both"
+          bindtap="onTypeChange"
+        >
+          <view class="type-icon">
+            <image 
+              src="/images/both.png" 
+              style="width:50rpx;height:50rpx;"
+              mode="aspectFit"
+              class="{{formData.transactionType === 'both' ? 'icon-active' : 'icon-inactive'}}"
+            />
+          </view>
+          <view class="type-label">均可</view>
+        </view>
       </view>
-      <view class="type-label">现金交易</view>
     </view>
-    
-    <!-- 以物换物 -->
-    <view 
-      class="type-option {{formData.transactionType === 'swap' ? 'active' : ''}}"
-      data-type="swap"
-      bindtap="onTypeChange"
-    >
-      <view class="type-icon">
-        <image 
-          src="/images/exchange.png" 
-          style="width:50rpx;height:50rpx;"
-          mode="aspectFit"
-          class="{{formData.transactionType === 'swap' ? 'icon-active' : 'icon-inactive'}}"
-        />
-      </view>
-      <view class="type-label">以物换物</view>
-    </view>
-    
-    <!-- 均可 -->
-    <view 
-      class="type-option {{formData.transactionType === 'both' ? 'active' : ''}}"
-      data-type="both"
-      bindtap="onTypeChange"
-    >
-      <view class="type-icon">
-        <image 
-          src="/images/both.png" 
-          style="width:50rpx;height:50rpx;"
-          mode="aspectFit"
-          class="{{formData.transactionType === 'both' ? 'icon-active' : 'icon-inactive'}}"
-        />
-      </view>
-      <view class="type-label">均可</view>
-    </view>
-  </view>
-</view>
 
     <!-- 发布形式：出物/许愿 -->
     <view class="form-group">
@@ -221,12 +226,14 @@
 
     <!-- 价格输入 -->
     <view class="form-group" wx:if="{{formData.transactionType === 'cash' || formData.transactionType === 'both'}}">
-      <view class="form-label">商品价格</view>
+      <view class="form-label">
+        {{formData.switch === 'object' ? '商品价格' : '可接受价格或范围'}}
+      </view>
       <view class="price-input-wrapper">
         <text class="price-symbol">¥</text>
         <input 
           class="form-input price-input" 
-          type="digit"
+          type="text"
           placeholder="0.00"
           value="{{formData.price}}"
           bindinput="onPriceInput"
@@ -236,10 +243,12 @@
 
     <!-- 期望换物 -->
     <view class="form-group" wx:if="{{formData.transactionType === 'swap' || formData.transactionType === 'both'}}">
-      <view class="form-label">期望换得</view>
+      <view class="form-label">
+        {{formData.switch === 'object' ? '期待换物' : '接受换出'}}
+      </view>
       <input 
         class="form-input" 
-        placeholder="请输入希望换得的物品..."
+        placeholder="{{formData.switch === 'object' ? (formData.transactionType === 'swap' ? '请输入希望换得的物品（必填）' : '请输入希望换得的物品（选填）') : (formData.transactionType === 'swap' ? '请输入可提供交换的物品（必填）' : '请输入可提供交换的物品（选填）')}}"
         value="{{formData.expectedSwap}}"
         bindinput="onExpectedSwapInput"
       />
@@ -271,15 +280,26 @@
       </view>
       <view class="action-buttons">
         <view class="action-btn take-photo" bindtap="onTakePhoto">
-          <view class="btn-icon">📸</view>
+          <view class="btn-icon-container">
+            <image 
+              src="/images/camera1.png" 
+              style="width: 90rpx; height: 90rpx; background: none !important;"
+              mode="aspectFit"
+            />
+          </view>
           <view class="btn-text">拍照</view>
         </view>
         <view class="action-btn choose-album" bindtap="onChooseFromAlbum">
-          <view class="btn-icon">🖼️</view>
+          <view class="btn-icon-container">
+            <image 
+              src="/images/photo2.png" 
+              style="width: 72rpx; height: 72rpx; background: none !important;"
+              mode="aspectFit"
+            />
+          </view>
           <view class="btn-text">从相册选择</view>
         </view>
       </view>
     </view>
   </view>
 </view>
-

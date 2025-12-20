@@ -1,7 +1,7 @@
 {
   
   "enablePullDownRefresh": true,
-  "backgroundTextStyle": "dark",
+  "backgroundTextStyle": "light",
   "backgroundColor": "#ffffff",
   "onReachBottomDistance": 50,
   "navigationBarBackgroundColor": "#ffffff",  

@@ -2,21 +2,21 @@
 <view class="edit-profile-container">
   <view class="form-container">
     <!-- 头像 -->
-    <view class="form-item" style="height: 162rpx; display: flex; box-sizing: border-box; left: 0rpx; top: 0rpx">
+    <view class="form-item" style="height: 162rpx; display: flex; box-sizing: border-box;">
       <text class="form-label">头像</text>
       <view class="avatar-section">
         <image 
           class="avatar-preview" 
           src="{{avatarUrl}}" 
           mode="aspectFill"
-          bindtap="onChooseAvatar"  style="position: relative; left: 373rpx; top: -2rpx"></image>
+          bindtap="onChooseAvatar" style="position: relative; left: 369rpx; top: 0rpx"></image>
       </view>
     </view>
 
     <!-- 昵称 -->
     <view class="form-item">
       <text class="form-label">昵称</text>
-      <input style="position: relative; left: 22rpx; top: 1rpx" 
+      <input 
         class="form-input" 
         type="text" 
         placeholder="请输入昵称（最多20个字符）"
@@ -35,7 +35,7 @@
         value="{{gender}}"
         bindchange="onGenderChange"
       >
-        <view class="picker-value" style="position: relative; left: 0rpx; top: 0rpx">{{genders[gender]}}</view>
+        <view class="picker-value">{{genders[gender]}}</view>
       </picker>
     </view>
 
@@ -53,10 +53,10 @@
     </view>
 
     <!-- 个人简介 -->
-    <view class="form-item" style="height: 245rpx; display: flex; box-sizing: border-box; left: 0rpx; top: 0rpx">
+    <view class="form-item" style="height: 281rpx; display: flex; box-sizing: border-box; left: 0rpx; top: 0rpx">
       <text class="form-label">个人简介</text>
       <view class="textarea-container">
-        <textarea style="position: relative; left: 24rpx; top: 0rpx; width: 493rpx; display: block; box-sizing: border-box" 
+        <textarea style="height: 195rpx; display: block; box-sizing: border-box; left: 0rpx; top: 0rpx" 
           class="form-textarea" 
           placeholder="介绍一下自己吧（最多100个字符）"
           value="{{bio}}"
@@ -68,22 +68,24 @@
     </view>
 
     <!-- 个人标签 -->
-    <view class="form-item" style="height: 243rpx; display: flex; box-sizing: border-box; left: 0rpx; top: 0rpx">
+    <view class="form-item" style="height: 281rpx; display: flex; box-sizing: border-box; left: 0rpx; top: 0rpx">
       <text class="form-label">个人标签</text>
-      <view class="tags-edit-section" style="position: relative; left: 24rpx; top: 33rpx">
+      <view class="tags-edit-section">
         <!-- 当前标签展示 -->
-        <!-- 当前标签展示 -->
-        <view class="tags-list-edit">
-          <view class="tag-edit-item" wx:for="{{tags}}" wx:key="index">
-            <text class="tag-text">{{item}}</text>
-            <!-- 添加 data-index 属性 -->
-            <text class="tag-remove" bindtap="onRemoveTag" data-index="{{index}}">×</text>
+        <view class="tags-list-container">
+          <view class="tags-list-edit">
+            <block wx:for="{{tags}}" wx:key="index">
+              <view class="tag-edit-item">
+                <text class="tag-text">{{item}}</text>
+                <text class="tag-remove" bindtap="onRemoveTag" data-index="{{index}}">×</text>
+              </view>
+            </block>
           </view>
         </view>
         
         <!-- 添加新标签 -->
         <view class="tag-input-container">
-          <input style="height: 83rpx; display: block; box-sizing: border-box; position: relative; left: 0rpx; top: 0rpx" 
+          <input 
             class="tag-input" 
             type="text" 
             placeholder="不超过六个字，输入标签后按回车添加" 
@@ -91,7 +93,6 @@
             bindinput="onTagInput"
             bindconfirm="onAddTag"
           />
-          
         </view>
       </view>
     </view>
@@ -108,24 +109,59 @@
       {{isSaving ? '保存中...' : '保存'}}
     </button>
   </view>
-</view>
 
-<!-- 头像预览/更换弹窗 -->
-<view class="avatar-modal" wx:if="{{showAvatarModal}}">
-  <!-- 半透明遮罩层 -->
-  <view class="modal-mask" bindtap="onCloseAvatarModal"></view>
-  
-  <!-- 弹窗内容 -->
-  <view class="modal-content">
-    <!-- 当前头像预览 (方形) -->
-    <view class="modal-avatar-section">
-      <image class="modal-avatar" src="{{avatarUrl}}" mode="aspectFill"></image>
-    </view>
+  <!-- 头像预览/更换弹窗 -->
+  <view class="avatar-modal" wx:if="{{showAvatarModal}}">
+    <!-- 半透明遮罩层 -->
+    <view class="modal-mask" bindtap="onCloseAvatarModal"></view>
     
-    <!-- 操作按钮 -->
-    <view class="modal-actions">
-      <button class="modal-btn-change" bindtap="onChangeAvatarInModal">更换头像</button>
-      <button class="modal-btn-cancel" bindtap="onCloseAvatarModal">取消</button>
+    <!-- 弹窗内容 -->
+    <view class="modal-content">
+      <!-- 当前头像预览 (方形) -->
+      <view class="modal-avatar-section">
+        <image class="modal-avatar" src="{{avatarUrl}}" mode="aspectFill"></image>
+      </view>
+      
+      <!-- 操作按钮 -->
+      <view class="modal-actions">
+        <button class="modal-btn-change" bindtap="onChangeAvatarInModal">更换头像</button>
+        <button class="modal-btn-cancel" bindtap="onCloseAvatarModal">取消</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 头像选择器弹窗 - 底部显示 -->
+  <view class="avatar-selector-mask" wx:if="{{showAvatarSelector}}" bindtap="onCloseAvatarSelector">
+    <view class="avatar-selector-modal bottom-modal" catchtap="stopPropagation">
+      <view class="modal-header">
+        <text class="modal-title">选择头像</text>
+      </view>
+      <view class="modal-content">
+        <view class="avatar-option" bindtap="onChooseDefaultAvatar">
+          <view class="option-icon"></view>
+          <text class="option-text">使用默认头像</text>
+        </view>
+        <view class="avatar-option" bindtap="onChooseAvatarFromAlbum">
+          <view class="option-icon"></view>
+          <text class="option-text">从相册中选择</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 默认头像选择器 - 底部显示 -->
+  <view class="avatar-selector-mask" wx:if="{{showDefaultAvatars}}" bindtap="onCloseDefaultAvatarSelector">
+    <view class="avatar-selector-modal bottom-modal default-avatars-modal" catchtap="stopPropagation">
+      <view class="modal-header">
+        <text class="modal-title">选择默认头像</text>
+      </view>
+      <view class="modal-content default-avatars-grid">
+        <block wx:for="{{defaultAvatars}}" wx:key="index">
+          <view class="default-avatar-item" bindtap="onSelectDefaultAvatar" data-index="{{index}}">
+            <image src="{{item}}" class="default-avatar-image" mode="aspectFill"></image>
+          </view>
+        </block>
+      </view>
     </view>
   </view>
 </view>

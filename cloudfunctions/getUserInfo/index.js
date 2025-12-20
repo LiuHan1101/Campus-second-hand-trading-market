@@ -1,11 +1,7 @@
+// cloudfunctions/getUserInfo/index.js
 const cloud = require('wx-server-sdk');
-cloud.init();
-const db = cloud.database();
+cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 
-/**
- * getUserInfo 云函数 - 增强版本
- * 功能：获取当前用户的完整信息
- */
 exports.main = async (event, context) => {
   try {
     const wxContext = cloud.getWXContext();
@@ -20,51 +16,106 @@ exports.main = async (event, context) => {
 
     console.log('云函数 getUserInfo 被调用，openid:', openid);
 
-    // 尝试多种方式查询用户信息
-    let userQuery = null;
+    const db = cloud.database();
     
-    // 方式1: 通过 _openid 查询
-    try {
-      userQuery = await db.collection('users')
-        .where({ _openid: openid })
-        .get();
-      console.log('通过 _openid 查询结果:', userQuery.data.length);
-    } catch (err) {
-      console.log('通过 _openid 查询失败:', err);
-    }
+    // 优先使用 _openid 查询（这是系统字段，所有用户都有）
+    let userQuery = await db.collection('users')
+      .where({ _openid: openid })
+      .get();
+    
+    console.log('通过 _openid 查询结果:', userQuery.data.length);
 
-    // 方式2: 如果方式1没找到，尝试通过自定义 openid 字段查询
-    if (!userQuery || userQuery.data.length === 0) {
-      try {
-        userQuery = await db.collection('users')
-          .where({ openid: openid })
-          .get();
-        console.log('通过 openid 字段查询结果:', userQuery.data.length);
-      } catch (err) {
-        console.log('通过 openid 字段查询失败:', err);
+    // 如果找到了用户
+    if (userQuery.data && userQuery.data.length > 0) {
+      let userInfo = userQuery.data[0];
+      
+      // 修复：如果用户没有 openid 字段，添加它
+      if (!userInfo.openid) {
+        console.log('用户缺少 openid 字段，正在修复...');
+        try {
+          await db.collection('users').doc(userInfo._id).update({
+            data: {
+              openid: openid,
+              updateTime: db.serverDate()
+            }
+          });
+          console.log('已为用户添加 openid 字段');
+          // 更新本地变量
+          userInfo.openid = openid;
+        } catch (updateError) {
+          console.error('修复 openid 字段失败:', updateError);
+        }
       }
-    }
-
-    // 方式3: 如果仍然没找到，创建一个默认用户记录
-    if (!userQuery || userQuery.data.length === 0) {
-      console.log('用户不存在，创建默认用户记录');
+      
+      // 修复：如果用户没有 nickname 字段或为"上财同学"，设置默认值
+      if (!userInfo.nickname || userInfo.nickname === '上财同学') {
+        // 优先使用姓名，其次使用微信昵称
+        const defaultNickname = userInfo.name || 
+                              (event.userInfo ? event.userInfo.nickName : null) || 
+                              '用户';
+        
+        try {
+          await db.collection('users').doc(userInfo._id).update({
+            data: {
+              nickname: defaultNickname,
+              updateTime: db.serverDate()
+            }
+          });
+          console.log('已修复用户昵称:', defaultNickname);
+          userInfo.nickname = defaultNickname;
+        } catch (nicknameError) {
+          console.error('修复昵称失败:', nicknameError);
+        }
+      }
+      
+      console.log('返回用户信息:', {
+        _id: userInfo._id,
+        nickname: userInfo.nickname,
+        hasOpenid: !!userInfo.openid
+      });
+      
+      return {
+        success: true,
+        data: {
+          _id: userInfo._id,
+          _openid: userInfo._openid || openid,
+          openid: userInfo.openid || openid, // 确保总是有 openid
+          nickname: userInfo.nickname || userInfo.nickName || userInfo.name || '用户',
+          avatarUrl: userInfo.avatarUrl || userInfo.avatar || '/images/avatar.png',
+          avatar: userInfo.avatar || userInfo.avatarUrl || '/images/avatar.png',
+          name: userInfo.name || '',
+          studentId: userInfo.studentId || '',
+          phone: userInfo.phone || '',
+          college: userInfo.college || '未知学院',
+          isVerified: userInfo.isVerified || false,
+          isRegistered: userInfo.isRegistered || false,
+          createTime: userInfo.createTime
+        }
+      };
+    } else {
+      // 用户不存在，创建新用户记录
+      console.log('用户不存在，创建新用户记录');
+      
+      const { userInfo: wxUserInfo } = event;
+      
+      // 构建新用户数据，确保同时有 _openid 和 openid
+      const newUserData = {
+        _openid: openid,
+        openid: openid, // 同时保存为自定义字段
+        nickname: wxUserInfo?.nickName || '用户',
+        name: '', // 注册后补充
+        avatarUrl: wxUserInfo?.avatarUrl || '/images/avatar.png',
+        avatar: wxUserInfo?.avatarUrl || '/images/avatar.png',
+        college: '未知学院',
+        isVerified: false,
+        isRegistered: false,
+        createTime: db.serverDate(),
+        updateTime: db.serverDate()
+      };
+      
       try {
-        // 从微信获取用户基本信息
-        const { userInfo } = event;
-        const defaultUser = {
-          _openid: openid,
-          openid: openid,
-          nickname: userInfo?.nickName || '上财同学',
-          avatarUrl: userInfo?.avatarUrl || '/images/avatar.png',
-          avatar: userInfo?.avatarUrl || '/images/avatar.png',
-          college: '未知学院',
-          isVerified: false,
-          createTime: db.serverDate(),
-          updateTime: db.serverDate()
-        };
-
         const addResult = await db.collection('users').add({
-          data: defaultUser
+          data: newUserData
         });
         
         console.log('创建用户记录成功，ID:', addResult._id);
@@ -73,14 +124,7 @@ exports.main = async (event, context) => {
           success: true,
           data: {
             _id: addResult._id,
-            _openid: openid,
-            openid: openid,
-            nickname: defaultUser.nickname,
-            avatarUrl: defaultUser.avatarUrl,
-            avatar: defaultUser.avatar,
-            college: defaultUser.college,
-            isVerified: defaultUser.isVerified,
-            createTime: defaultUser.createTime
+            ...newUserData
           }
         };
       } catch (createErr) {
@@ -90,32 +134,6 @@ exports.main = async (event, context) => {
           message: '创建用户记录失败'
         };
       }
-    }
-
-    // 找到用户记录，返回完整信息
-    if (userQuery.data && userQuery.data.length > 0) {
-      const userInfo = userQuery.data[0];
-      console.log('找到用户记录:', userInfo);
-      
-      return {
-        success: true,
-        data: {
-          _id: userInfo._id,
-          _openid: userInfo._openid || openid,
-          openid: userInfo.openid || openid,
-          nickname: userInfo.nickname || userInfo.nickName || '上财同学',
-          avatarUrl: userInfo.avatarUrl || userInfo.avatar || '/images/avatar.png',
-          avatar: userInfo.avatar || userInfo.avatarUrl || '/images/avatar.png',
-          college: userInfo.college || '未知学院',
-          isVerified: userInfo.isVerified || false,
-          createTime: userInfo.createTime
-        }
-      };
-    } else {
-      return { 
-        success: false, 
-        message: '用户信息不存在' 
-      };
     }
   } catch (err) {
     console.error('getUserInfo 云函数出错:', err);

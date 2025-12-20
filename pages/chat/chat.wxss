@@ -17,6 +17,30 @@
   display: flex;
   padding: 30rpx 0;
   position: relative;
+  will-change: transform;
+}
+
+.chat-item-wrap {
+  position: relative;
+  overflow: hidden;
+}
+
+.delete-btn {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 180rpx;
+  background-color: #ffd262;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+  font-size: 30rpx;
+}
+
+.delete-btn.right {
+  right: 0;
 }
 
 .avatar-container {
@@ -49,6 +73,20 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
+}
+
+.chat-item {
+  transition: transform 0.18s ease-in-out;
+}
+
+.chat-item.swiped {
+  transform: translateX(-180rpx);
+}
+
+.chat-item.removing {
+  transform: translateX(-750rpx);
+  opacity: 0;
+  transition: transform 0.2s ease-in, opacity 0.2s ease-in;
 }
 
 .chat-header {

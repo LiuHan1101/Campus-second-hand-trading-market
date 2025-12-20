@@ -56,40 +56,42 @@
     </view>
 
   
-
-  <!-- 评价模块 -->
-  <view class="rating-section card">
-    <view class="rating-title">用户评价</view>
-    <view class="rating-content">
-      <!-- 左边评论区域 - 固定70%宽度 -->
-      <view class="comment-scroll">
-        <scroll-view class="comment-list" scroll-y wx:if="{{comments.length > 0}}">
-          <view class="comment-item" wx:for="{{comments}}" wx:key="id">
-            <text class="comment-user">{{item.user}}:</text>
-            <text class="comment-text">{{item.content}}</text>
-          </view>
-        </scroll-view>
-        <view class="comment-empty" wx:else>
-          <text>暂无评价</text>
+<!-- 评价模块 -->
+<view class="rating-section card">
+  <view class="rating-title">用户评价</view>
+  <view class="rating-content">
+    <!-- 左边评论区域 - 固定70%宽度 -->
+    <view class="comment-scroll">
+      <scroll-view class="comment-list" scroll-y wx:if="{{comments.length > 0}}">
+        <view class="comment-item" wx:for="{{comments}}" wx:key="id">
+          <!-- 显示买家昵称 -->
+          <text class="comment-user">{{item.buyerName}}:</text>
+          <text class="comment-text">{{item.content}}</text>
         </view>
-      </view>
-
-      <!-- 右边评分区域 - 固定30%宽度，始终显示 -->
-      <view class="score-display">
-        <view class="score-number">{{ratingScore || 0}}</view>
-        <view class="score-total">/5分</view>
-        <view class="rating-stars">
-          <!-- 根据实际评分显示星星，无评分时显示空心星星 -->
-          <text 
-            class="star {{index < ratingScore ? 'active' : ''}}" 
-            wx:for="{{5}}" 
-            wx:key="*this"
-          >{{index < ratingScore ? '★' : '☆'}}</text>
-        </view>
-        <view class="rating-count">{{commentCount}}条评价</view>
+      </scroll-view>
+      <view class="comment-empty" wx:else>
+        <text>暂无评价</text>
       </view>
     </view>
+
+    <!-- 右边评分区域 - 固定30%宽度，始终显示 -->
+    <view class="score-display">
+      <view class="score-number">{{ratingScore || 0}}</view>
+      <view class="score-total">/5分</view>
+      <view class="rating-stars" style="height: 118rpx; display: flex; box-sizing: border-box">
+        <!-- 使用更精确的星星显示，支持半星 -->
+        <text 
+          class="star {{item === 'full' ? 'full' : item === 'half' ? 'half' : 'empty'}}" 
+          wx:for="{{ratingStars}}" 
+          wx:key="index"
+         style="position: relative; left: 0rpx; top: -45rpx">
+          {{item === 'full' ? '★' : item === 'half' ? '½' : '☆'}}
+        </text>
+      </view>
+      <view class="rating-count" style="position: relative; left: 4rpx; top: -29rpx">{{commentCount}}条评价</view>
+    </view>
   </view>
+</view>
 
     
     <!-- 出物和许愿信息模块 -->
@@ -100,7 +102,7 @@
           class="tab {{activeGoodsTab === 'published' ? 'active' : ''}}"
           data-tab="published" 
           bindtap="switchGoodsTab" style="width: 347rpx; display: block; box-sizing: border-box; left: 0rpx; top: 0rpx">
-          发布 ({{publishedGoods.length}})
+          出物 ({{publishedGoods.length}})
         </view>
         <view 
           class="tab {{activeGoodsTab === 'wish' ? 'active' : ''}}"

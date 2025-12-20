@@ -1,0 +1,12 @@
+{
+  "name": "createtransaction1",
+  "version": "1.0.0",
+  "description": "创建商品交易记录",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "dependencies": {
+    "wx-server-sdk": "latest"
+  }
+}

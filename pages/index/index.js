@@ -28,28 +28,41 @@ Page({
     if (activeTab === 'cash') {
       const key = `cashGoodsList[${index}].image`;
       this.setData({
-        [key]: '/images/default.jpg'
+        [key]: '/images/default.png'
       });
     } else {
       const key = `swapGoodsList[${index}].image`;
       this.setData({
-        [key]: '/images/default.jpg'
+        [key]: '/images/default.png'
       });
     }
   },
 
   onLoad() {
-    // 在页面实例上创建非响应性缓存，避免放入 data（会被序列化）
     this.userCache = new Map();
     this.loadGoodsData();
-     // 监听刷新事件
-     this.setupRefreshListener();
   },
 
   onShow() {
-    // 检查是否需要刷新
-    this.checkNeedRefresh();
-    // 页面显示时刷新数据
+    // 只做最基本的检查：是否有token
+    const token = wx.getStorageSync('token');
+    
+    if (!token) {
+      console.log('【首页】未登录，跳转到登录页');
+      wx.redirectTo({
+        url: '/pages/login/login'
+      });
+      return;
+    }
+     // 【新增】每次显示首页时更新未读数
+  const app = getApp();
+  if (app && app.updateTotalUnreadCount) {
+    setTimeout(() => {
+      app.updateTotalUnreadCount();
+    }, 1000);
+  }
+  
+    // 加载商品数据
     this.loadGoodsData();
   },
 
@@ -123,7 +136,7 @@ Page({
 
     for (const item of goodsList) {
       // 处理图片URL
-      let imageUrl = '/images/default.jpg';
+      let imageUrl = '/images/default.png';
 
       if (item.images && item.images.length > 0) {
         // 如果是云文件ID，直接使用
@@ -143,20 +156,48 @@ Page({
       // 获取用户信息
       const userInfo = await this.getUserInfo(item);
 
+      // 处理标签：确保是数组格式，最多显示2个
+      let displayTags = [];
+      
+      // 先尝试从categories获取标签
+      if (item.categories && Array.isArray(item.categories)) {
+        displayTags = item.categories.slice(0, 2); // 只取前2个
+      } 
+      // 如果categories是字符串，尝试分割
+      else if (item.categories && typeof item.categories === 'string') {
+        const categoriesArray = item.categories.split(',').map(cat => cat.trim());
+        displayTags = categoriesArray.slice(0, 2);
+      }
+      // 尝试从tags获取
+      else if (item.tags && Array.isArray(item.tags)) {
+        displayTags = item.tags.slice(0, 2);
+      }
+      // 如果tags是字符串
+      else if (item.tags && typeof item.tags === 'string') {
+        const tagsArray = item.tags.split(',').map(tag => tag.trim());
+        displayTags = tagsArray.slice(0, 2);
+      }
+      // 最后尝试从tag获取（单个标签）
+      else if (item.tag && typeof item.tag === 'string') {
+        displayTags = [item.tag];
+      }
+
       const processedItem = {
         id: item._id || item.id,
         title: item.title,
         description: item.description,
         price: parseFloat(item.price) || 0,
-        image: imageUrl, // 使用处理后的图片URL
+        image: imageUrl,
         transactionType: that.showTransactionType(item.transactionType),
-        transactionTypeRaw: item.transactionType || 'cash', // 原始英文值
-        tag: item.categories,
+        transactionTypeRaw: item.transactionType || 'cash',
+        displayTags: displayTags, // 新增：专门用于显示的标签数组
+        tags: displayTags, // 为了向后兼容
+        tag: displayTags.join(', '), // 为了向后兼容
         switch: item.switch,
-        user: userInfo, // 使用获取到的用户信息
+        user: userInfo,
         expectedSwap: item.expectedSwap || '',
         createTime: that.formatTime(item.createTime),
-        rawData: item // 保留原始数据用于筛选
+        rawData: item
       };
 
       processedItems.push(processedItem);
@@ -171,7 +212,7 @@ Page({
       // 1. 如果商品中有完整的publisherInfo，直接使用
       if (item.publisherInfo && item.publisherInfo.nickname) {
         return {
-          nickname: item.publisherInfo.nickname || '上财同学',
+          nickname: item.publisherInfo.nickname || '用户',
           avatar: item.publisherInfo.avatar || item.publisherInfo.avatarUrl || '/images/avatar.png',
           college: item.publisherInfo.college || '未知学院',
           isVerified: item.publisherInfo.isVerified || false,
@@ -189,23 +230,33 @@ Page({
         return this.userCache.get(userOpenid);
       }
 
-      // 3. 从users数据库查询
+      // 3. 从users数据库查询 - 优化查询逻辑
       const db = wx.cloud.database();
-      const userRes = await db.collection('users')
-        .where({ openid: userOpenid })
+      let userRes;
+      
+      // 优先使用 _openid 查询（所有用户都有这个字段）
+      userRes = await db.collection('users')
+        .where({ _openid: userOpenid })
         .get();
+      
+      // 如果没找到，再尝试用 openid 查询（兼容性）
+      if (userRes.data.length === 0) {
+        userRes = await db.collection('users')
+          .where({ openid: userOpenid })
+          .get();
+      }
 
       if (userRes.data.length > 0) {
         const userData = userRes.data[0];
         const userInfo = {
-          nickname: userData.nickname || userData.nickName || '上财同学',
+          nickname: userData.nickname || userData.nickName || userData.name || '用户', // 修改默认值
           avatar: userData.avatar || userData.avatarUrl || '/images/avatar.png',
           college: userData.college || '未知学院',
           isVerified: userData.isVerified || false,
           userId: userData._id
         };
 
-        // 存入缓存（保存在页面实例上）
+        // 存入缓存
         if (!this.userCache) this.userCache = new Map();
         this.userCache.set(userOpenid, userInfo);
         return userInfo;
@@ -219,10 +270,10 @@ Page({
     }
   },
 
-  // 获取默认用户信息
+  // 获取默认用户信息 - 修改默认昵称
   getDefaultUserInfo() {
     return {
-      nickname: '上财同学',
+      nickname: '用户', // 改为"用户"而不是"上财同学"
       avatar: '/images/avatar.png',
       college: '未知学院',
       isVerified: false,

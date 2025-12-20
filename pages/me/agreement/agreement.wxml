@@ -1,0 +1,239 @@
+<!-- pages/agreement/agreement.wxml -->
+<view class="agreement-container">
+  <!-- 页面标题 -->
+  <view class="agreement-header">
+    <text class="header-title">上财易物用户协议</text>
+    <text class="update-date">最后更新：2025年12月09日</text>
+  </view>
+
+  <!-- 协议内容区域 -->
+  <scroll-view class="agreement-content" scroll-y scroll-with-animation>
+    <!-- 重要提示 -->
+    <view class="important-notice">
+      <text class="notice-title">📌 重要提示</text>
+      <text class="notice-text">
+        请仔细阅读本协议，特别是以粗体标注的条款。您点击"同意"即表示您已完全理解并接受本协议所有条款，包括其中明确的风险提示和免责声明。
+      </text>
+    </view>
+
+    <!-- 协议内容 -->
+    <view class="content-section">
+      <text class="section-title">第一条 协议总则</text>
+      <text class="section-text">
+        1.1 本《用户协议》（以下简称"本协议"）是您与"上财易物"小程序（以下简称"本平台"或"平台"）就使用本平台服务所订立的具有法律约束力的契约。\n\n
+        1.2 **本平台定位为上财校园内非商业化互助平台，仅为在校师生提供闲置物品交换、信息发布及互助许愿等非营利性服务，不涉及任何形式的资金交易、支付结算、担保或中介服务。**\n\n
+        1.3 您必须是上财在读学生或教职工，且具备完全民事行为能力，方可使用本平台服务。如您不符合此条件，请立即停止使用。
+      </text>
+    </view>
+
+    <view class="content-section">
+      <text class="section-title">第二条 服务性质与范围</text>
+      <text class="section-text">
+        2.1 **服务性质声明：**\n
+        • **本平台仅为信息发布与沟通平台**\n
+        • **不参与任何实际交易过程**\n
+        • **不涉及任何资金流转**\n
+        • **不提供任何形式的担保、保险或保障服务**\n\n
+        2.2 服务范围包括但不限于：\n
+        • 二手物品信息发布与浏览\n
+        • 物品交换意向沟通\n
+        • "许愿"互助信息发布\n
+        • 用户间信用评价展示\n
+        • 校园社区交流（仅限于与物品交换相关）
+      </text>
+    </view>
+
+    <view class="content-section">
+      <text class="section-title">第三条 用户注册与认证</text>
+      <text class="section-text">
+        3.1 注册要求：\n
+        • 必须使用上财邮箱或通过上财统一身份认证\n
+        • 提供真实有效的个人信息\n
+        • 一个用户只能注册一个账号\n\n
+        3.2 **实名认证：**\n
+        • 为保障校园社区安全，所有用户需进行实名认证\n
+        • 认证信息仅用于身份核实，平台将严格保密\n
+        • 如发现冒用他人身份，平台有权永久封禁账号并上报学校有关部门
+      </text>
+    </view>
+
+    <view class="content-section">
+      <text class="section-title">第四条 用户行为准则与禁止事项</text>
+      <text class="section-text">
+        4.1 **您承诺并保证：**\n
+        • 发布的所有信息真实、准确、完整\n
+        • 仅交换或赠送个人合法拥有的物品\n
+        • 不涉及任何商业销售、盈利目的\n
+        • 遵守上财校纪校规及校园管理规定\n\n
+        4.2 **严禁行为（包括但不限于）：**\n
+        • **发布任何形式的商业广告、营销信息**\n
+        • **发布涉及金钱交易的任何信息**\n
+        • **发布虚假、夸大或误导性物品描述**\n
+        • **发布违禁品、危险品或非法物品信息**\n
+        • **冒用他人身份或使用虚假身份信息**\n
+        • **进行任何形式的欺诈、诈骗行为**\n
+        • **恶意诋毁、诽谤其他用户或平台**\n
+        • **泄露他人隐私或个人信息**\n
+        • **发布与校园学习生活无关的商业化内容**
+      </text>
+    </view>
+
+    <view class="content-section">
+      <text class="section-title">第五条 物品交换规则</text>
+      <text class="section-text">
+        5.1 **纯粹物品交换原则：**\n
+        • 仅支持"物物交换"模式\n
+        • **严格禁止任何形式的金钱交易**\n
+        • 交换价值应基本对等，符合校园互助精神\n
+        • 不得变相进行商品买卖\n\n
+        5.2 物品要求：\n
+        • 必须是合法拥有的个人物品\n
+        • 必须符合校园安全管理规定\n
+        • 不得涉及食品、药品、化妆品等特殊商品\n
+        • 不得交换虚拟物品、游戏账号等
+      </text>
+    </view>
+
+    <view class="content-section warning-section">
+      <text class="section-title warning-title">⚠️ 第六条 风险提示与免责声明（重点阅读）</text>
+      <text class="section-text">
+        6.1 **平台责任免除：**\n
+        • **本平台仅为信息发布平台，不参与实际交换过程**\n
+        • **对用户发布的物品信息真实性、合法性不做任何担保**\n
+        • **对用户间交换行为不做任何监督、管理或干预**\n
+        • **不提供任何形式的交易保障、质量保证或纠纷调解**\n\n
+        6.2 **用户自行承担的风险：**\n
+        • **物品真伪、质量、性能等风险**\n
+        • **交换过程中的人身安全风险**\n
+        • **个人信息泄露风险**\n
+        • **交换纠纷处理风险**\n
+        • **物品运输、交付过程中的损失风险**\n\n
+        6.3 **特别强调：**\n
+        • **如发生任何形式的欺诈、诈骗行为，平台不承担任何责任**\n
+        • **如因交换产生任何经济损失，平台不提供任何赔偿或补偿**\n
+        • **建议所有交换行为在校园公共场所、白天进行**\n
+        • **建议保留完整沟通记录作为证据**
+      </text>
+    </view>
+
+    <view class="content-section">
+      <text class="section-title">第七条 "许愿"功能使用规则</text>
+      <text class="section-text">
+        7.1 功能说明：\n
+        • "许愿"功能仅限发布非商业性互助需求\n
+        • 不得用于商业推广或变相广告\n
+        • 不得发布超出合理范围的过分要求\n\n
+        7.2 使用规范：\n
+        • 求助内容必须真实、合理\n
+        • 不得滥用"许愿"功能干扰平台秩序\n
+        • 其他用户响应纯属自愿，平台不做任何推荐或担保
+      </text>
+    </view>
+
+    <view class="content-section">
+      <text class="section-title">第八条 隐私保护</text>
+      <text class="section-text">
+        8.1 信息收集范围：\n
+        • 微信基础信息（头像、昵称）\n
+        • 上财身份认证信息\n
+        • 发布的内容信息\n
+        • 必要的设备信息\n\n
+        8.2 信息使用原则：\n
+        • 仅用于平台功能实现和校园安全管理\n
+        • 绝不向任何第三方出售或泄露用户信息\n
+        • 配合学校有关部门依法进行的信息核查
+      </text>
+    </view>
+
+    <view class="content-section">
+      <text class="section-title">第九条 知识产权</text>
+      <text class="section-text">
+        9.1 平台权利：\n
+        • 本平台所有内容的知识产权归平台所有\n
+        • 未经许可，不得复制、传播或用于商业用途\n\n
+        9.2 用户内容：\n
+        • 用户发布的内容，用户保留相关权利\n
+        • 授权平台为运营目的使用相关内容
+      </text>
+    </view>
+
+    <view class="content-section">
+      <text class="section-title">第十条 违规处理</text>
+      <text class="section-text">
+        10.1 平台有权对以下行为进行处理：\n
+        • 违反校纪校规或国家法律法规\n
+        • 违反本协议任何条款\n
+        • 发布虚假信息或进行欺诈行为\n
+        • 扰乱平台正常运营秩序\n\n
+        10.2 处理措施包括但不限于：\n
+        • 警告、内容删除\n
+        • 限制部分或全部功能使用\n
+        • 暂时或永久封禁账号\n
+        • 上报学校有关部门处理
+      </text>
+    </view>
+
+    <view class="content-section">
+      <text class="section-title">第十一条 服务变更与终止</text>
+      <text class="section-text">
+        11.1 平台保留以下权利：\n
+        • 随时修改、暂停或终止任何服务\n
+        • 更新本协议内容（更新后将通过公告通知）\n
+        • 基于校园管理需要调整平台功能\n\n
+        11.2 如您不同意更新后的协议，应立即停止使用本平台服务。
+      </text>
+    </view>
+
+    <view class="content-section">
+      <text class="section-title">第十二条 法律适用与争议解决</text>
+      <text class="section-text">
+        12.1 本协议的订立、执行、解释及争议解决均适用中华人民共和国法律。\n\n
+        12.2 因本协议引起的或与本协议有关的任何争议，应首先通过友好协商解决；协商不成的，任何一方均有权向平台所在地有管辖权的人民法院提起诉讼。\n\n
+        12.3 **特别约定：平台仅承担因自身技术故障造成的直接损失，且赔偿上限总额不超过人民币10元。**
+      </text>
+    </view>
+
+    <view class="content-section">
+      <text class="section-title">第十三条 其他规定</text>
+      <text class="section-text">
+        13.1 本协议构成双方就本协议约定事项的完整协议，取代所有先前或同期的口头或书面约定。\n\n
+        13.2 如本协议任何条款被认定为无效或不可执行，不影响其他条款的效力。\n\n
+        13.3 平台保留对本协议的最终解释权。
+      </text>
+    </view>
+
+    <!-- 联系信息 -->
+    <view class="contact-section">
+      <text class="section-title">联系与反馈</text>
+      <text class="section-text">
+        **重要提醒：** 本平台为校园公益性质平台，运营资源有限，请理解并配合。\n\n
+        • **客服邮箱：** 待定（正式上线后将公布）\n
+        • **服务时间：** 工作日13:00-15:00（节假日除外）\n
+        • **应急处理：** 如遇紧急情况或涉嫌违法行为，请直接联系学校保卫处或相关管理部门\n
+        • **建议反馈：** 欢迎通过客服邮箱提出改进建议
+      </text>
+    </view>
+
+    <!-- 用户确认声明 -->
+    <view class="confirmation-section">
+      <text class="confirmation-title">📝 用户确认</text>
+      <text class="confirmation-text">
+        **我已完整阅读、充分理解并同意接受《上财易物小程序用户协议》的全部条款。我确认：**\n\n
+        1. **我是上财在读学生或教职工**\n
+        2. **我理解平台仅提供信息发布服务，不参与实际交换**\n
+        3. **我理解并接受交换过程中的所有风险由我自行承担**\n
+        4. **我承诺遵守校纪校规和平台所有规定**\n
+        5. **如违反协议，我愿意承担相应责任**
+      </text>
+    </view>
+
+    <!-- 底部留白 -->
+    <view class="footer-space"></view>
+  </scroll-view>
+
+  <!-- 操作按钮 -->
+  <view class="action-buttons">
+    <button class="agree-btn" bindtap="onAgree">同意并继续使用</button>
+    <button class="disagree-btn" bindtap="onDisagree">不同意并退出</button>
+  </view>
+</view>

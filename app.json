@@ -1,5 +1,7 @@
 {
   "pages": [
+    "pages/login/login",
+    "pages/register/register",
     "pages/index/index",
     "pages/publish/publish",
     "pages/detail/detail",
@@ -15,14 +17,14 @@
     "pages/me/my-goods/my-goods",
     "pages/me/set/set",
     "pages/chatdetail/chatdetail",
-    "pages/login/login",
-    "pages/register/register"
+    "pages/comment/comment",
+    "pages/me/agreement/agreement"
   ],
   "window": {
     "backgroundTextStyle": "light",
     "navigationBarBackgroundColor": "#ffffff",
     "navigationBarTitleText": "上财易物",
-    "navigationBarTextStyle": "black"  
+    "navigationBarTextStyle": "black"
   },
   "tabBar": {
     "color": "#f8b400",

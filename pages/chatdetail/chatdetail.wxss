@@ -5,13 +5,12 @@
   display: flex;
   flex-direction: column;
   height: 100vh;
-  background: linear-gradient(180deg, #ffffff 0%, #ffffff 100%);
+  background: #ffffff;
   position: relative;
 }
 
 /* ===== 顶部信息区域 ===== */
 .info-header {
-  background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
   padding: 32rpx 0 24rpx;
   border-radius: 0 0 32rpx 32rpx;
   box-shadow: 0 8rpx 32rpx rgba(106, 17, 203, 0.2);
@@ -29,14 +28,14 @@
   background: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.05) 100%);
   border-radius: 0 0 32rpx 32rpx;
 }
-/* 卖家信息卡片 - 固定在顶部 */
+
+/* 卖家信息卡片 */
 .seller-info {
   display: flex;
   align-items: center;
   background: rgba(255, 255, 255, 0.98);
   border-radius: 0 0 20rpx 20rpx;
   padding: 20rpx 24rpx;
-  backdrop-filter: blur(20px);
   box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.08);
   border: 1rpx solid rgba(255, 255, 255, 0.2);
   border-top: none;
@@ -48,7 +47,6 @@
   z-index: 1000;
   margin: 0;
 }
-
 
 @keyframes slideDown {
   from {
@@ -89,7 +87,7 @@
 }
 
 .seller-name::before {
-  content: "👤 ";
+  content: "👤";
   margin-right: 8rpx;
   font-size: 30rpx;
 }
@@ -164,12 +162,12 @@
 .product-price {
   font-size: 36rpx;
   font-weight: 700;
-  color: #ff4757;
-  margin-bottom: 8rpx;
   background: linear-gradient(135deg, #ff6b6b 0%, #ff4757 100%);
   -webkit-background-clip: text;
+  background-clip: text;
   -webkit-text-fill-color: transparent;
   display: inline-block;
+  margin-bottom: 8rpx;
 }
 
 .product-price::before {
@@ -190,10 +188,11 @@
 /* ===== 消息容器 ===== */
 .messages-container {
   flex: 1;
-  background: linear-gradient(180deg, #ffffff 0%, #ffffff 100%);
-  padding: 32rpx 0 20rpx;
+  background: #ffffff;
+  padding: 10rpx 0 0rpx; /* 增加底部内边距，增加与输入框的距离 */
   position: relative;
   overflow: hidden;
+  height: auto; /* 移除固定高度 */
 }
 
 .messages-container::before {
@@ -245,14 +244,16 @@
 /* 消息列表 */
 .messages-list {
   padding: 0 32rpx;
+  padding-bottom: 20rpx;
 }
 
+/* 消息项 - 增加消息之间的距离 */
 .message-item {
   display: flex;
-  margin-bottom: 28rpx;
+  margin-bottom: 40rpx; /* 从28rpx增加到40rpx */
   position: relative;
   animation: messageFadeIn 0.3s ease-out;
-  align-items: flex-end; /* 头像与气泡底部对齐，视觉更整洁 */
+  align-items: flex-start;
 }
 
 @keyframes messageFadeIn {
@@ -275,49 +276,31 @@
   flex-direction: row;
 }
 
-/* 居中时间分隔 */
+/* 时间分隔 */
 .time-separator {
   display: flex;
   align-items: center;
   justify-content: center;
-  margin: 12rpx 0; /* 收紧上下间距 */
-  position: relative;
-  color: #9aa; /* 更柔和的灰色 */
-  font-size: 20rpx; /* 略小字号 */
+  margin: 20rpx 0; /* 从12rpx增加到20rpx */
+  color: #9aa;
+  font-size: 20rpx;
   font-weight: 400;
   letter-spacing: 0.5rpx;
   animation: messageFadeIn 0.2s ease-out;
 }
 
-.time-separator::before,
-.time-separator::after {
-  content: '';
-  flex: 1;
-  height: 1rpx;
-  background: linear-gradient(90deg, transparent, rgba(0,0,0,0.04), transparent); /* 降低分割线对比 */
-}
-
-.time-separator {
-  gap: 10rpx; /* 缩小左右间距 */
-}
-
-.time-separator {
-  padding: 0; /* 去除胶囊背景与边框 */
-  background: transparent;
-  border: none;
-  border-radius: 0;
-}
-
+/* 头像 - 调整靠近左右两边 */
 .message-avatar {
-  width: 64rpx;
-  height: 64rpx;
+  width: 73rpx; /* 增大头像尺寸 */
+  height: 73rpx; /* 增大头像尺寸 */
   border-radius: 50%;
-  margin: 0; /* 由父容器的方向决定左右间距 */
+  margin: 0;
   border: 2rpx solid rgba(255, 255, 255, 0.8);
   box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.08);
   flex-shrink: 0;
   position: relative;
   z-index: 1;
+  align-self: flex-start; /* 确保头像顶部对齐 */
 }
 
 .message-avatar::after {
@@ -335,33 +318,40 @@
   opacity: 0.2;
 }
 
-/* 消息内容包装器 */
-.message-content-wrapper {
-  max-width: 76%; /* 让气泡宽度更自适应屏幕 */
-  position: relative;
-  z-index: 2;
-}
-
-/* 两侧内容与头像的安全间距，避免气泡尾巴贴住头像 */
-.message-received .message-content-wrapper { margin-left: 16rpx; }
-.message-sent .message-content-wrapper { margin-right: 16rpx; }
-
-/* 明确头像左右间距：接收方头像靠左，自己头像靠右 */
 .message-received .message-avatar {
-  margin-right: 12rpx;
+  margin-right: 10rpx; /* 从16rpx减小到10rpx，使头像更靠近左边 */
   margin-left: 0;
 }
+
 .message-sent .message-avatar {
-  margin-left: 0rpx;
-  margin-right: 12rpx;
+  margin-left: 10rpx; /* 从16rpx减小到10rpx，使头像更靠近右边 */
+  margin-right: 0;
 }
 
-/* 普通消息气泡 */
+/* 消息内容包装器 */
+.message-content-wrapper {
+  max-width: 80% !important; /* 统一最大宽度为80% */
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+}
+
+.message-received .message-content-wrapper { 
+  margin-left: 0; 
+  align-items: flex-start;
+}
+
+.message-sent .message-content-wrapper { 
+  margin-right: 0; 
+  align-items: flex-end;
+}
+
+/* 消息气泡 */
 .message-bubble {
   position: relative;
   padding: 18rpx;
-  border-radius: 20rpx;
-  line-height: 1.5;
+  line-height: 1.6; /* 增加行高 */
   word-break: break-word;
   font-size: 28rpx;
   box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.06);
@@ -379,66 +369,26 @@
   }
 }
 
+/* 修改：我方气泡右上角不要圆角效果 */
 .sent-bubble {
-  background: #f4ffdc;
-  border: 2rpx solid #d5ddb9; /* 我方气泡描边：绿色 */
-  border-top-right-radius: 8rpx;
-  margin-right: 0;
+  background: #ffffff;
+  border: 2rpx solid #bad467;
+  border-radius: 24rpx 2rpx 24rpx 24rpx; /* 右上角直角 */
+  max-width: 100%; /* 确保不超过容器宽度 */
+  box-sizing: border-box;
 }
 
+/* 修改：对方气泡左上角不要圆角效果 */
 .received-bubble {
-  background: #fffee7;
-  border: 2rpx solid #ffd262; /* 对方气泡描边：黄色 */
-  border-top-left-radius: 8rpx;
-  margin-right: 72rpx;
-}
-
-/* 我方气泡尾巴（白色填充 + 绿色描边） */
-.sent-bubble::before {
-  content: '';
-  position: absolute;
-  top: 20rpx;
-  right: -14rpx;
-  border: 14rpx solid transparent;
-  border-left-color: #bad467; /* 外层描边 */
-  border-right-width: 0;
-  z-index: 0;
-}
-.sent-bubble::after {
-  content: '';
-  position: absolute;
-  top: 20rpx;
-  right: -12rpx;
-  border: 12rpx solid transparent;
-  border-left-color: #ffffff; /* 内层填充 */
-  border-right-width: 0;
-  z-index: 1;
-}
-
-/* 对方气泡尾巴（白色填充 + 黄色描边） */
-.received-bubble::after {
-  content: '';
-  position: absolute;
-  top: 20rpx;
-  left: -14rpx;
-  border: 14rpx solid transparent;
-  border-right-color: #ffd262; /* 外层描边 */
-  border-left-width: 0;
-  z-index: 0;
-}
-.received-bubble::before {
-  content: '';
-  position: absolute;
-  top: 20rpx;
-  left: -12rpx;
-  border: 12rpx solid transparent;
-  border-right-color: #ffffff; /* 内层填充 */
-  border-left-width: 0;
-  z-index: 1;
+  background: #ffffff;
+  border: 2rpx solid #ffd262;
+  border-radius: 2rpx 24rpx 24rpx 24rpx; /* 左上角直角 */
+  max-width: 100%; /* 确保不超过容器宽度 */
+  box-sizing: border-box;
 }
 
 .message-text {
-  color: #1a1a1a; /* 统一黑色文字 */
+  color: #1a1a1a;
   text-shadow: none;
 }
 
@@ -447,10 +397,9 @@
   text-shadow: none;
 }
 
-/* 消息时间 */
+/* 消息时间 - 调整上边距 */
 .message-time {
-  position: absolute;
-  bottom: -26rpx;
+  margin-top: 8rpx; /* 时间与气泡的距离 */
   font-size: 20rpx;
   color: #888;
   white-space: nowrap;
@@ -462,29 +411,40 @@
 }
 
 .message-sent .message-time {
-  right: 72rpx;
   text-align: right;
+  align-self: flex-end;
 }
 
 .message-received .message-time {
-  left: 72rpx;
   text-align: left;
+  align-self: flex-start;
 }
 
-/* 特殊气泡样式 */
-.special-bubble {
+/* 特殊气泡样式 - 加宽 */
+.special-bubble,
+.confirm-bubble {
   background: white;
   border-radius: 24rpx;
-  padding: 32rpx;
+  padding: 40rpx 36rpx; /* 增加内边距：上下40rpx，左右36rpx */
   box-shadow: 0 8rpx 32rpx rgba(0, 0, 0, 0.12);
-  margin-right: 100rpx;
   border: 1rpx solid rgba(0, 0, 0, 0.05);
   animation: specialBubbleIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  max-width: 100% !important; /* 加宽特殊气泡宽度 */
+  box-sizing: border-box;
+  margin: 8rpx 0;
 }
 
-/* 根据左右方向分别留出头像空间 */
-.message-sent .special-bubble { margin-right: 16rpx; }
-.message-received .special-bubble { margin-left: 16rpx; }
+/* 接收方特殊气泡 - 黄色边框 */
+.message-received .special-bubble,
+.message-received .confirm-bubble {
+  border: 2rpx solid #ffd262 !important; /* 黄色边框 */
+}
+
+/* 发送方特殊气泡 - 绿色边框 */
+.message-sent .special-bubble,
+.message-sent .confirm-bubble {
+  border: 2rpx solid #bad467 !important; /* 绿色边框 */
+}
 
 @keyframes specialBubbleIn {
   0% {
@@ -502,20 +462,53 @@
   font-weight: 600;
   color: #1a1a1a;
   text-align: center;
-  margin-bottom: 40rpx;
-  padding-bottom: 24rpx;
+  margin-bottom: 30rpx;
+  padding-bottom: 20rpx;
   border-bottom: 2rpx solid rgba(0, 0, 0, 0.05);
 }
 
 /* 确认收货气泡 */
 .confirm-bubble {
-  composes: special-bubble;
-  background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+}
+
+.confirm-bubble .confirm-title {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 16rpx;
+}
+.bubble-section {
+  display: flex;
+  flex-direction: column;
+  gap: 18rpx;
+  padding: 8rpx 0 12rpx;
+}
+
+.bubble-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 18rpx;
+}
+
+.bubble-label {
+  flex: 0 0 120rpx;
+  font-size: 26rpx;
+  color: #666;
+}
+
+.bubble-value {
+  flex: 1;
+  font-size: 28rpx;
+  color: #1a1a1a;
+  line-height: 1.6; /* 增加行高 */
 }
 
 /* 评价气泡 */
 .rating-bubble {
-  composes: special-bubble;
   background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
 }
 
@@ -603,83 +596,185 @@
   margin-top: 12rpx;
 }
 
-/* 按钮组 */
-.bubble-buttons {
-  display: flex;
-  gap: 24rpx;
-  margin-top: 8rpx;
+/* ===== 交易按钮样式 ===== */
+
+/* 交易按钮组样式 */
+.confirm-buttons { 
+  display: flex; 
+  gap: 18rpx; 
+  margin-top: 16rpx;
+  justify-content: center;
 }
 
-.bubble-btn {
-  flex: 1;
-  height: 88rpx;
-  line-height: 88rpx;
-  border-radius: 44rpx;
-  font-size: 30rpx;
+/* 交易按钮基础样式 */
+.confirm-btn {
+  flex: none; /* 不自动拉伸 */
+  width: 60rpx; /* 固定宽度 */
+  height: 68rpx;
+  border-radius: 34rpx;
+  font-size: 26rpx;
   font-weight: 500;
   border: none;
   transition: all 0.3s ease;
   position: relative;
   overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  line-height: normal;
 }
 
-.bubble-btn::after {
-  content: '';
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 5rpx;
-  height: 5rpx;
-  background: rgba(255, 255, 255, 0.5);
-  opacity: 0;
-  border-radius: 100%;
-  transform: scale(1, 1) translate(-50%);
-  transform-origin: 50% 50%;
+.confirm-btn.approve-btn,
+.confirm-btn.cancel-btn {
+  width: 240rpx !important; /* 从160rpx减小到130rpx */
+  height: 78rpx;
+  border-radius: 34rpx;
+  font-size: 28rpx; /* 字体也稍微减小 */
+  font-weight: 500;
+  border: none;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  line-height: normal;
+  flex: none;
 }
 
-.bubble-btn:active::after {
-  animation: ripple 1s ease-out;
+/* 同意交易按钮 - 淡绿色 */
+.confirm-btn.approve-btn {
+  background: #bad467 !important; 
+  color: #333 !important;
+  border: 2rpx solid rgba(0, 0, 0, 0.08) !important;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.06) !important;
 }
 
-@keyframes ripple {
-  0% {
-    transform: scale(0, 0);
-    opacity: 0.5;
-  }
-  20% {
-    transform: scale(25, 25);
-    opacity: 0.3;
-  }
-  100% {
-    opacity: 0;
-    transform: scale(40, 40);
-  }
+/* 拒绝交易按钮 */
+.confirm-btn.cancel-btn {
+  background: #f2f3f5 !important;
+  color: #666 !important;
+  border: 2rpx solid rgba(0, 0, 0, 0.06) !important;
 }
 
-.confirm-btn.confirm,
-.rating-btn.submit {
-  background: linear-gradient(135deg, #00b09b 0%, #96c93d 100%);
-  color: white;
-  box-shadow: 0 4rpx 20rpx rgba(0, 176, 155, 0.3);
-}
-
-.confirm-btn.cancel,
-.rating-btn.cancel {
-  background: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
-  color: #666;
-  border: 1rpx solid rgba(0, 0, 0, 0.1);
-}
-
-.confirm-btn.confirm:active,
-.rating-btn.submit:active {
+.confirm-btn.approve-btn:active,
+.confirm-btn.cancel-btn:active {
   transform: translateY(2rpx);
-  box-shadow: 0 2rpx 10rpx rgba(0, 176, 155, 0.2);
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.08) !important;
 }
 
-.confirm-btn.cancel:active,
-.rating-btn.cancel:active {
-  transform: translateY(2rpx);
-  background: linear-gradient(135deg, #e4e8f0 0%, #d8dce3 100%);
+/* 前往进行中按钮 - 淡黄色（不分发送方或接收方） */
+.confirm-btn.go-btn {
+  background: #ffd262 !important; /* 淡黄色 */
+  color: #333 !important;
+  border: 2rpx solid rgba(0, 0, 0, 0.1) !important;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.06) !important;
+}
+
+.confirm-btn.go-btn:active {
+  background: #ffd262 !important; /* 点击时变为黄色 */
+  color: #333 !important;
+}
+
+/* 交易处理弹窗专用样式 - 增加内边距 */
+.confirm-bubble.transaction-review-bubble {
+  padding: 28rpx 40rpx 16rpx !important; /* 增加更多内边距 */
+}
+
+/* 交易处理弹窗的标题与内容增加距离 */
+.confirm-bubble.transaction-review-bubble .confirm-title {
+  margin-bottom: 32rpx; /* 增加标题与内容的距离 */
+  padding-bottom: 24rpx;
+  border-bottom: 2rpx solid rgba(0, 0, 0, 0.08); /* 加深分割线 */
+}
+
+/* 交易处理弹窗的bubble-section增加内边距 */
+.confirm-bubble.transaction-review-bubble .bubble-section {
+  padding: 16rpx 0 24rpx; /* 增加上下内边距 */
+}
+
+/* 交易处理弹窗的每一行增加更多间距 */
+.confirm-bubble.transaction-review-bubble .bubble-row {
+  padding: 10rpx 0; /* 增加每行的上下内边距 */
+  min-height: 48rpx; /* 确保每行有最小高度 */
+}
+
+/* 交易处理弹窗的按钮组与内容增加更多距离 */
+.confirm-bubble.transaction-review-bubble .confirm-buttons {
+  margin-top: 20rpx; /* 增加按钮组上边距 */
+  padding-top: 16rpx;
+  border-top: 1rpx solid rgba(0, 0, 0, 0.05); /* 添加分割线 */
+}
+
+/* 响应式调整 */
+@media screen and (max-width: 360px) {
+  .confirm-bubble.transaction-review-bubble {
+    padding: 36rpx 32rpx !important;
+  }
+  
+  .confirm-bubble.transaction-review-bubble .confirm-title {
+    margin-bottom: 24rpx;
+    padding-bottom: 20rpx;
+  }
+  
+  .confirm-bubble.transaction-review-bubble .bubble-section {
+    padding: 12rpx 0 20rpx;
+  }
+  
+  .confirm-bubble.transaction-review-bubble .bubble-row {
+    padding: 10rpx 0;
+  }
+  
+  .confirm-bubble.transaction-review-bubble .confirm-buttons {
+    margin-top: 24rpx;
+    padding-top: 12rpx;
+  }
+}
+
+@media screen and (max-width: 320px) {
+  .confirm-bubble.transaction-review-bubble {
+    padding: 32rpx 28rpx !important;
+  }
+  
+  .confirm-bubble.transaction-review-bubble .confirm-title {
+    margin-bottom: 20rpx;
+    padding-bottom: 16rpx;
+    font-size: 30rpx;
+  }
+  
+  .confirm-bubble.transaction-review-bubble .bubble-section {
+    padding: 10rpx 0 16rpx;
+  }
+  
+  .confirm-bubble.transaction-review-bubble .bubble-row {
+    padding: 8rpx 0;
+    min-height: 42rpx;
+  }
+  
+  .confirm-bubble.transaction-review-bubble .confirm-buttons {
+    margin-top: 20rpx;
+    padding-top: 10rpx;
+  }
+}
+
+/* 通用气泡按钮样式 */
+.bubble-btn {
+  flex: 1;
+  height: 68rpx; /* 改小高度 */
+  border-radius: 44rpx;
+  font-size: 26rpx; /* 改小字体 */
+  font-weight: 500;
+  border: none;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  line-height: normal;
 }
 
 /* ===== 输入区域 ===== */
@@ -687,7 +782,6 @@
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.98) 100%);
   border-top: 1rpx solid rgba(0, 0, 0, 0.08);
   padding: 24rpx 32rpx;
-  backdrop-filter: blur(20px);
   position: relative;
   z-index: 100;
   box-shadow: 0 -4rpx 32rpx rgba(0, 0, 0, 0.05);
@@ -695,23 +789,25 @@
 
 .input-wrapper {
   display: flex;
-  align-items: flex-end;
-  gap: 20rpx;
+  align-items: center;
+  gap: 16rpx; /* 减小间隙 */
+  width: 100%; /* 确保占满宽度 */
 }
 
 .message-input {
-  flex: 1;
+  flex: 4; /* 调整比例 */
   background: rgba(0, 0, 0, 0.03);
   border-radius: 44rpx;
   padding: 20rpx 32rpx;
   font-size: 30rpx;
-  line-height: 1.5;
+  line-height: 1.6; /* 增加行高 */
   max-height: 160rpx;
   min-height: 88rpx;
   box-sizing: border-box;
   border: 2rpx solid transparent;
   transition: all 0.3s ease;
   color: #1a1a1a;
+  min-width: 0; /* 允许缩小 */
 }
 
 .message-input:focus {
@@ -726,42 +822,50 @@
   font-size: 30rpx;
 }
 
+/* 发送按钮 - 输入框有焦点时变为黄色 */
 .send-btn {
-  width: 140rpx;
+  flex: 1; 
+  min-width: 120rpx; /* 设置最小宽度，防止过小 */
+  max-width: 160rpx; /* 设置最大宽度，防止过大 */
   height: 88rpx;
   line-height: 88rpx;
   border-radius: 44rpx;
-  background: linear-gradient(135deg, #e0e0e0 0%, #bdbdbd 100%);
+  background: #f8e4ac !important; /* 默认淡黄色 */
   font-size: 30rpx;
   font-weight: 500;
-  color: white;
+  color: #666 !important; /* 文字颜色改为深色 */
   border: none;
   display: flex;
   align-items: center;
   justify-content: center;
-  flex-shrink: 0;
-  transition: all 0.3s ease;
+  flex-shrink: 0; /* 防止按钮缩小 */
+  transition: all 0.2s ease;
   position: relative;
   overflow: hidden;
+  padding: 0 20rpx; /* 添加内边距，确保文字不会太靠近边缘 */
 }
 
+/* 输入框有焦点时发送按钮变为黄色 */
 .send-btn-active {
-  background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
-  box-shadow: 0 4rpx 20rpx rgba(106, 17, 203, 0.3);
+  background: #ffd262 !important; 
 }
 
 .send-btn:active {
   transform: scale(0.96);
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.1);
 }
 
 .send-btn:disabled {
-  opacity: 0.6;
+  opacity: 0.5; /* 禁用时降低透明度 */
+  background: #f0f0f0 !important; /* 禁用时变为灰色 */
+  color: #999 !important;
   transform: none !important;
 }
 
 .send-text {
   font-size: 30rpx;
   font-weight: 500;
+  white-space: nowrap; /* 防止文字换行 */
 }
 
 /* ===== 测试按钮 ===== */
@@ -796,11 +900,12 @@
 /* ===== 响应式设计 ===== */
 @media screen and (max-width: 360px) {
   .message-content-wrapper {
-    max-width: 70%;
+    max-width: 85% !important;
   }
   
-  .special-bubble {
-    min-width: 320rpx;
+  .special-bubble,
+  .confirm-bubble {
+    max-width: 90% !important;
     padding: 28rpx;
   }
   
@@ -816,13 +921,44 @@
   .input-area {
     padding: 20rpx 24rpx;
   }
+  
+  .message-input {
+    flex: 3.5; /* 在小屏幕上调整比例 */
+  }
+  
+  .send-btn {
+    min-width: 100rpx;
+    max-width: 140rpx;
+    font-size: 28rpx;
+  }
+  
+  /* 按钮宽度调整 */
+  .confirm-btn {
+    width: 140rpx;
+    height: 64rpx;
+    font-size: 24rpx;
+  }
+  
+  .confirm-btn.go-btn {
+    width: 180rpx;
+    height: 64rpx;
+    font-size: 24rpx;
+  }
 }
 
 @media screen and (max-width: 320px) {
   .message-avatar {
     width: 72rpx;
     height: 72rpx;
-    margin: 0 16rpx;
+    margin: 0 8rpx; /* 更小的屏幕调整头像间距 */
+  }
+  
+  .message-received .message-avatar {
+    margin-right: 8rpx;
+  }
+  
+  .message-sent .message-avatar {
+    margin-left: 8rpx;
   }
   
   .message-bubble {
@@ -830,8 +966,13 @@
     padding: 20rpx;
   }
   
-  .special-bubble {
-    min-width: 280rpx;
+  .message-content-wrapper {
+    max-width: 90% !important;
+  }
+  
+  .special-bubble,
+  .confirm-bubble {
+    max-width: 95% !important;
     padding: 24rpx;
   }
   
@@ -843,6 +984,41 @@
   .product-image {
     width: 140rpx;
     height: 140rpx;
+  }
+  
+  .message-input {
+    flex: 3; /* 在更小的屏幕上进一步调整比例 */
+    padding: 18rpx 24rpx;
+    font-size: 28rpx;
+  }
+  
+  .send-btn {
+    min-width: 90rpx;
+    max-width: 120rpx;
+    font-size: 26rpx;
+    padding: 0 16rpx;
+  }
+  
+  /* 按钮宽度调整 */
+  .confirm-btn {
+    width: 120rpx;
+    height: 60rpx;
+    font-size: 22rpx;
+  }
+  
+  .confirm-buttons,
+  .bubble-buttons {
+    gap: 12rpx;
+  }
+  
+  .confirm-btn.go-btn {
+    width: 160rpx;
+    height: 60rpx;
+    font-size: 22rpx;
+  }
+  
+  .special-bubble .bubble-buttons .bubble-btn {
+    width: 130rpx !important;
   }
 }
 

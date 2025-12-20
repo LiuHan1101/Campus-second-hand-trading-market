@@ -1,0 +1,9 @@
+{
+  "name": "updateTransactionStatus",
+  "version": "1.0.0",
+  "description": "Cloud function to update transaction status",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "^3.0.1"
+  }
+}

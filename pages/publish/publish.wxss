@@ -1,6 +1,5 @@
 /* pages/publish/publish.wxss */
 
-
 .publish-page {
   background: white;
   min-height: 100vh;
@@ -34,7 +33,7 @@
 /* 所有标题加粗 */
 .form-label {
   font-size: 32rpx;
-  color: #2c3e50;
+  color: #222222;
   margin-bottom: 20rpx;
   font-weight: 700;
   display: flex;
@@ -45,7 +44,7 @@
 .form-label::before {
   content: '';
   width: 6rpx;
-  height: 28rpx;
+  height: 30rpx;
   background: #ffd262;
   border-radius: 3rpx;
   margin-right: 12rpx;
@@ -63,7 +62,6 @@
   width: 100%;
   height: 80rpx;
   background: #f8f8f8;
-  border-radius: 12rpx;
   padding: 0 30rpx;
   font-size: 28rpx;
   color: #333333;
@@ -73,7 +71,7 @@
 }
 
 .form-input:focus {
-  border-color: #bad467;
+  border-color: #ffd262;
   background: white;
   box-shadow: 0 0 0 2rpx rgba(186, 212, 103, 0.1);
 }
@@ -82,7 +80,6 @@
   width: 100%;
   height: 200rpx;
   background: #f8f8f8;
-  border-radius: 12rpx;
   padding: 24rpx;
   font-size: 28rpx;
   color: #333333;
@@ -93,7 +90,7 @@
 }
 
 .form-textarea:focus {
-  border-color: #bad467;
+  border-color: #ffd262;
   background: white;
   box-shadow: 0 0 0 2rpx rgba(186, 212, 103, 0.1);
 }
@@ -110,29 +107,34 @@
   position: relative;
 }
 
+/* 图片上传容器样式 */
 .image-upload {
-  border: 2rpx dashed #cccccc;
+  border: 2rpx dashed #bad467 !important; 
   border-radius: 12rpx;
-  padding: 50rpx 20rpx;
+  padding: 50rpx 20rpx !important;
   text-align: center;
-  background: #fafafa;
+  background: #f8fff8 !important; 
   transition: all 0.3s ease;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
+/* 用户选择照片后的状态 */
 .image-upload.active {
-  border-color: #bad467;
-  background: #f8fff8;
-  padding: 40rpx 20rpx;
+  border: 2rpx dashed #bad467 !important; 
+  border-radius: 12rpx;
+  padding: 40rpx 20rpx !important; 
 }
 
+/* 修改upload-icon样式 */
 .upload-icon {
-  font-size: 60rpx;
-  color: #666666;
   margin-bottom: 20rpx;
-}
-
-.image-upload.active .upload-icon {
-  color: #bad467;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100rpx;
+  height: 100rpx;
 }
 
 .upload-text {
@@ -206,7 +208,7 @@
   right: 10rpx;
   width: 36rpx;
   height: 36rpx;
-  background: #dd7724;
+  background: #ffd262;
   color: white;
   border-radius: 50%;
   display: flex;
@@ -217,14 +219,14 @@
   box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.2);
 }
 
-/* 已选标签显示区域*/
+/* 已选标签显示区域 */
 .selected-tags {
-  background: #ffffff;
+  background: #f8f8f8;
   border-radius: 12rpx;
   padding: 20rpx;
   margin-bottom: 20rpx;
   border: 1rpx solid #e0e0e0;
-  display: block !important; 
+  display: block !important;
 }
 
 .selected-tags-list {
@@ -237,22 +239,27 @@
   display: flex;
   align-items: center;
   padding: 12rpx 20rpx;
-  background: #ffffff;
-  border: 1rpx solid;
+  background: #edf2d7;
+  border: none;
   border-radius: 20rpx;
   font-size: 26rpx;
-  color: #ffffff; 
+  color: #f8f8f8;
   font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+.selected-tag-item:active {
+  background: #e2e8cc;
 }
 
 .selected-tag-text {
-  color: #000000; 
+  color: #4a4a4a;
   margin-right: 10rpx;
   font-weight: 500;
 }
 
 .selected-tag-remove {
-  color: #666666 !important; 
+  color: #666666 !important;
   font-size: 32rpx;
   line-height: 1;
   cursor: pointer;
@@ -288,7 +295,7 @@
   gap: 20rpx;
 }
 
-/* 自定义标签添加按钮  */
+/* 自定义标签添加按钮 */
 .category-item.custom-tag-add {
   padding: 20rpx 24rpx !important;
   background: #ffffff !important;
@@ -318,7 +325,7 @@
   margin-right: 8rpx;
 }
 
-
+/* 交易方式 */
 .transaction-type {
   display: flex;
   gap: 15rpx;
@@ -352,19 +359,19 @@
 }
 
 .type-label {
-  font-size: 26rpx;
+  font-size: 28rpx;
   font-weight: 600;
 }
 
-
+/* 发布形式：出物/许愿 */
 .switch-type {
   display: flex;
-  gap: 20rpx; 
+  gap: 20rpx;
 }
 
 .switch-type .type-option {
-  padding: 30rpx 20rpx; 
-  min-height: auto; 
+  padding: 30rpx 20rpx;
+  min-height: auto;
 }
 
 .switch-type .type-option.active {
@@ -401,8 +408,8 @@
 .publish-btn {
   width: 100%;
   height: 88rpx;
-  background: #ffd262 !important; 
-  color: #333333 !important; 
+  background: #ffd262 !important;
+  color: #333333 !important;
   border: none;
   border-radius: 12rpx;
   font-size: 32rpx;
@@ -410,6 +417,11 @@
   margin-top: 30rpx;
   transition: all 0.2s ease;
   letter-spacing: 2rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: normal;
+  padding: 0;
 }
 
 .publish-btn:active {
@@ -520,14 +532,15 @@
   justify-content: center;
 }
 
+/* 调整操作按钮的内边距，给图标更多空间 */
 .action-btn {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 30rpx 40rpx;
+  padding: 40rpx 40rpx 30rpx;
   border-radius: 16rpx;
   transition: all 0.2s ease;
-  min-width: 200rpx;
+  min-width: 220rpx;
 }
 
 .action-btn:active {
@@ -535,23 +548,31 @@
 }
 
 .take-photo {
-  background: #bad467;
-  color: white;
-}
-
-.choose-album {
   background: #ffd262;
   color: white;
 }
 
-.btn-icon {
-  font-size: 60rpx;
-  margin-bottom: 20rpx;
+.choose-album {
+  background: #bad467;
+  color: white;
 }
 
-.btn-text {
-  font-size: 30rpx;
-  font-weight: 600;
+/* 为操作面板图标添加透明背景容器 */
+.btn-icon-container {
+  width: 100rpx;
+  height: 100rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 20rpx;
+  background: transparent;
+}
+
+/* 确保图片显示正常 */
+.btn-icon-container image,
+.upload-icon image {
+  display: block;
+  background: transparent;
 }
 
 /* 自定义标签模态框 */
@@ -685,5 +706,4 @@
 .placeholder {
   color: #cccccc;
 }
-
 

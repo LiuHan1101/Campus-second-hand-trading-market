@@ -1,0 +1,172 @@
+<!-- pages/comment/comment.wxml -->
+<view class="comment-page">
+  
+  <!-- 商品信息直接显示，去掉上边距调整 -->
+  <view class="product-info" wx:if="{{postTitle}}" style="margin-top: 30rpx;">
+     <image class="product-image" src="{{postImage}}" mode="aspectFill" wx:if="{{postImage}}"></image>
+     <view class="placeholder-image" wx:else>
+       <text class="iconfont icon-image">🖼️</text>
+     </view>
+     <view class="product-details">
+       <text class="product-title">{{postTitle}}</text>
+       <text class="product-price">￥{{postPrice}}</text>
+       <text class="seller-info">{{sellerNickname}}</text>
+     </view>
+   </view>
+   
+   <!-- 登录提示模态框 -->
+   <view class="modal-mask" wx:if="{{showLoginModal}}">
+     <view class="modal-container">
+       <view class="modal-content">
+         <image src="/miniprogram/images/logo.png" class="modal-icon"></image>
+         <view class="modal-title">登录提示</view>
+         <view class="modal-text">您需要登录后才能评价商品</view>
+       </view>
+       <view class="modal-buttons">
+         <button class="modal-button cancel" bindtap="onLoginCancel">取消</button>
+         <button class="modal-button confirm" bindtap="onLoginConfirm">立即登录</button>
+       </view>
+     </view>
+   </view>
+   
+   <!-- 加载中 -->
+   <view class="loading-container" wx:if="{{isLoading}}">
+     <text class="loading-text">加载中...</text>
+   </view>
+   
+   <view class="reviewed-tip" wx:if="{{hasReviewed && !isLoading}}">
+   <image src="/images/ok.png" class="icon-check-image" mode="widthFix"></image>
+   <text class="tip-text">您已评价过该商品</text>
+   <button class="back-button" bindtap="goBack">返回</button>
+ </view>
+   
+   <!-- 评价表单 -->
+   <view class="comment-form" wx:if="{{!hasReviewed && !isLoading && currentUser}}">
+     
+     <!-- 评分部分 -->
+ <view class="rating-section">
+   <view class="section-title">商品评价</view>
+   
+   <!-- 添加背景框容器 -->
+   <view class="rating-box">
+     <view class="rating-item">
+       <text class="rating-label">商品质量</text>
+       <view class="stars">
+         <text 
+           wx:for="{{[1,2,3,4,5]}}" 
+           wx:key="index"
+           class="star {{item <= ratings.quality ? 'active' : ''}}"
+           bindtap="onRatingChange"
+           data-type="quality"
+           data-score="{{item}}"
+         >★</text>
+       </view>
+       <text class="rating-value">{{ratings.quality}}分</text>
+     </view>
+     
+     <view class="rating-item">
+       <text class="rating-label">交流态度</text>
+       <view class="stars">
+         <text 
+           wx:for="{{[1,2,3,4,5]}}" 
+           wx:key="index"
+           class="star {{item <= ratings.service ? 'active' : ''}}"
+           bindtap="onRatingChange"
+           data-type="service"
+           data-score="{{item}}"
+         >★</text>
+       </view>
+       <text class="rating-value">{{ratings.service}}分</text>
+     </view>
+     
+     <view class="rating-item">
+       <text class="rating-label">描述相符</text>
+       <view class="stars">
+         <text 
+           wx:for="{{[1,2,3,4,5]}}" 
+           wx:key="index"
+           class="star {{item <= ratings.description ? 'active' : ''}}"
+           bindtap="onRatingChange"
+           data-type="description"
+           data-score="{{item}}"
+         >★</text>
+       </view>
+       <text class="rating-value">{{ratings.description}}分</text>
+     </view>
+   </view>
+ </view>
+     
+     <!-- 评价内容 -->
+     <view class="content-section">
+       <view class="section-title">评价内容</view>
+       <textarea 
+         class="comment-textarea" 
+         placeholder="请输入评价内容（至少5个字）"
+         placeholder-class="placeholder"
+         value="{{content}}"
+         bindinput="onContentChange"
+         maxlength="500"
+         auto-height
+       ></textarea>
+       <text class="word-count">{{content.length}}/500</text>
+     </view>
+     
+     <!-- 图片上传区域 -->
+     <view class="image-section">
+       <view class="section-title">上传图片（选填）</view>
+       <view class="image-list">
+         <!-- 添加图片按钮 -->
+         <view 
+           class="image-item add-image" 
+           bindtap="chooseImages"
+           wx:if="{{images.length < 3}}"
+         >
+           <text class="iconfont icon-add">+</text>
+           <text class="add-text">添加图片</text>
+         </view>
+         
+         <!-- 已上传的图片 -->
+         <view 
+           class="image-item" 
+           wx:for="{{images}}" 
+           wx:key="index"
+           data-index="{{index}}"
+         >
+           <image 
+             class="uploaded-image" 
+             src="{{item}}" 
+             mode="aspectFill"
+             bindtap="previewImage"
+             data-index="{{index}}"
+           ></image>
+           <view 
+             class="delete-btn" 
+             bindtap="removeImage"
+             data-index="{{index}}"
+           >
+             <text class="iconfont icon-close">×</text>
+           </view>
+         </view>
+       </view>
+     </view>
+     
+     <!-- 错误提示 -->
+     <view class="error-tip" wx:if="{{showError}}">
+       <text class="iconfont icon-warning">⚠️</text>
+       <text class="error-text">{{errorMsg}}</text>
+     </view>
+     
+     <!-- 提交按钮 -->
+     <view class="submit-section">
+       <button 
+         class="submit-btn" 
+         bindtap="submitReview"
+         disabled="{{!canSubmit || isSubmitting}}"
+         loading="{{isSubmitting}}"
+       >
+         {{isSubmitting ? '提交中...' : '提交评价'}}
+       </button>
+     </view>
+     
+   </view>
+ </view>

@@ -1,7 +1,15 @@
 // app.js
 App({
   globalData: {
-    userInfo: null,
+    userInfo: {
+      creditScore: 0,  // 初始值
+      // ... 其他用户信息
+    },
+      // 添加底部栏未读消息数
+  unreadMessageCount: 0,
+  // 添加消息监听器
+  messageWatcher: null,
+
     baseURL: 'https://your-backend-api.com/api/v1',
     // 莫兰迪色系颜色变量
     colors: {
@@ -40,6 +48,85 @@ App({
     }
   },
 
+  // app.js 中添加
+onShow() {
+  // 每次小程序从后台进入前台时，更新未读数
+  if (this.updateTotalUnreadCount) {
+    setTimeout(() => {
+      this.updateTotalUnreadCount();
+    }, 500);
+  }
+},
+
+  // 添加：设置tabbar徽章
+  setTabBarBadge(count) {
+    if (typeof count !== 'number') count = 0;
+    
+    if (count > 0) {
+      // 设置徽章
+      wx.setTabBarBadge({
+        index: 3, 
+        text: count > 99 ? '99+' : count.toString()
+      });
+    } else {
+      // 移除徽章
+      wx.removeTabBarBadge({
+        index: 3
+      });
+    }
+  },
+  // 添加：计算并更新全局未读数
+  async calculateTotalUnread() {
+    try {
+      // 获取当前用户信息
+      const { result } = await wx.cloud.callFunction({ 
+        name: 'getUserInfo',
+        data: { requireOpenid: true }
+      });
+      
+      if (!result || !result.success || !result.data || !result.data.openid) {
+        console.warn('无法获取用户openid，跳过未读数计算');
+        return 0;
+      }
+      
+      const me = result.data.openid;
+      const db = wx.cloud.database();
+      const _ = db.command;
+      
+      // 查询所有与我相关的会话
+      const res = await db.collection('chat_sessions')
+        .where(_.or([
+          { user1Id: me },
+          { user2Id: me }
+        ]))
+        .get();
+      
+      let totalUnread = 0;
+      const sessions = res.data || [];
+      
+      // 计算所有会话的未读消息总数
+      sessions.forEach(session => {
+        if (session.unread && session.unread[me]) {
+          totalUnread += session.unread[me] || 0;
+        }
+      });
+      
+      console.log(`【全局未读】计算总数: ${totalUnread}`);
+      
+      // 更新全局数据
+      this.globalData.unreadMessageCount = totalUnread;
+      
+      // 设置tabbar徽章
+      this.setTabBarBadge(totalUnread);
+      
+      return totalUnread;
+    } catch (error) {
+      console.error('【全局未读】计算失败:', error);
+      return 0;
+    }
+  },
+
+  
   onLaunch: function() {
     console.log('【验证】App onLaunch 执行');
     
@@ -74,47 +161,168 @@ App({
     }
   },
 
-  // 检查登录状态
-  async checkSession() {
-    // 防止重复检查
-    if (this.globalData.isCheckingLogin) return;
-    this.globalData.isCheckingLogin = true;
-    
-    try {
-      // 检查微信session是否有效
-      await new Promise((resolve, reject) => {
-        wx.checkSession({
-          success: () => {
-            console.log('【checkSession】微信session有效');
-            resolve();
-          },
-          fail: (err) => {
-            console.log('【checkSession】微信session失效', err);
-            reject(err);
-          }
-        });
+// 修改 checkSession 方法，在验证成功后计算未读数
+async checkSession() {
+  // 防止重复检查
+  if (this.globalData.isCheckingLogin) return;
+  this.globalData.isCheckingLogin = true;
+  
+  try {
+    // 检查微信session是否有效
+    await new Promise((resolve, reject) => {
+      wx.checkSession({
+        success: () => {
+          console.log('【checkSession】微信session有效');
+          resolve();
+        },
+        fail: (err) => {
+          console.log('【checkSession】微信session失效', err);
+          reject(err);
+        }
       });
-      
-      // 【可选】验证自定义token是否有效
-      // const userInfo = await this.getUserInfo();
-      // this.globalData.userInfo = userInfo;
-      
-      console.log('【checkSession】登录状态有效');
-      
-    } catch (error) {
-      console.log('【checkSession】验证失败，清除token', error);
-      
-      // 清除过期的token
-      wx.removeStorageSync('token');
-      wx.removeStorageSync('userInfo');
-      
-      // 跳转到登录页
-      this.safeNavigateToLogin();
-      
-    } finally {
-      this.globalData.isCheckingLogin = false;
+    });
+    
+    console.log('【checkSession】登录状态有效');
+    
+    // 【新增】登录有效后计算未读消息数
+    this.calculateTotalUnread();
+    
+  } catch (error) {
+    console.log('【checkSession】验证失败，清除token', error);
+    
+    // 清除过期的token
+    wx.removeStorageSync('token');
+    wx.removeStorageSync('userInfo');
+    
+    // 清除徽章
+    this.setTabBarBadge(0);
+    
+    // 跳转到登录页
+    this.safeNavigateToLogin();
+    
+  } finally {
+    this.globalData.isCheckingLogin = false;
+  }
+},
+
+// app.js 中的 updateTotalUnreadCount 函数 - 添加隐藏会话过滤
+updateTotalUnreadCount: async function() {
+  try {
+    console.log('【徽章更新】触发更新徽章');
+    
+    const token = wx.getStorageSync('token');
+    if (!token) {
+      // 未登录，清除徽章
+      this.setTabBarBadge(0);
+      return 0;
     }
-  },
+    
+    const { result } = await wx.cloud.callFunction({ 
+      name: 'getUserInfo',
+      data: { requireOpenid: true }
+    });
+    
+    if (!result || !result.success || !result.data || !result.data.openid) {
+      this.setTabBarBadge(0);
+      return 0;
+    }
+    
+    const me = result.data.openid;
+    const db = wx.cloud.database();
+    const _ = db.command;
+    
+    // 查询所有与我相关的会话
+    const res = await db.collection('chat_sessions')
+      .where(_.or([
+        { user1Id: me },
+        { user2Id: me }
+      ]))
+      .get();
+    
+    let visibleUnread = 0;  // 改为 visibleUnread
+    const sessions = res.data || [];
+    
+    console.log(`【徽章更新】查询到 ${sessions.length} 个会话`);
+    
+    // 【关键修改】计算所有会话的未读消息总数，但要过滤隐藏的会话
+    sessions.forEach(session => {
+      // 检查这个会话是否被当前用户隐藏
+      const hiddenAt = session.hiddenAt && session.hiddenAt[me];
+      let isHidden = false;
+      
+      if (hiddenAt) {
+        // 处理时间戳，可能是 Date 对象、字符串或数字
+        let hiddenTime;
+        if (hiddenAt instanceof Date) {
+          hiddenTime = hiddenAt.getTime();
+        } else if (typeof hiddenAt === 'string') {
+          hiddenTime = new Date(hiddenAt).getTime();
+        } else if (typeof hiddenAt === 'number') {
+          hiddenTime = hiddenAt;
+        }
+        
+        // 获取最后消息时间
+        let lastMsgTime = 0;
+        if (session.lastMessageTime) {
+          if (session.lastMessageTime instanceof Date) {
+            lastMsgTime = session.lastMessageTime.getTime();
+          } else if (typeof session.lastMessageTime === 'string') {
+            lastMsgTime = new Date(session.lastMessageTime).getTime();
+          } else if (typeof session.lastMessageTime === 'number') {
+            lastMsgTime = session.lastMessageTime < 1e12 ? session.lastMessageTime * 1000 : session.lastMessageTime;
+          }
+        } else if (session.createdAt) {
+          if (session.createdAt instanceof Date) {
+            lastMsgTime = session.createdAt.getTime();
+          } else if (typeof session.createdAt === 'string') {
+            lastMsgTime = new Date(session.createdAt).getTime();
+          } else if (typeof session.createdAt === 'number') {
+            lastMsgTime = session.createdAt < 1e12 ? session.createdAt * 1000 : session.createdAt;
+          }
+        }
+        
+        // 如果隐藏时间存在且最后消息时间在隐藏时间之前，则仍被隐藏
+        if (hiddenTime && lastMsgTime && lastMsgTime <= hiddenTime) {
+          isHidden = true;
+          console.log(`【徽章更新】会话 ${session._id} 被隐藏，隐藏时间: ${hiddenTime}, 最后消息: ${lastMsgTime}`);
+        }
+      }
+      
+      // 只计算非隐藏会话的未读数
+      if (!isHidden && session.unread && session.unread[me]) {
+        const unreadCount = session.unread[me] || 0;
+        visibleUnread += unreadCount;
+        console.log(`【徽章更新】会话 ${session._id} 可见，未读数: ${unreadCount}`);
+      } else if (isHidden) {
+        console.log(`【徽章更新】会话 ${session._id} 已隐藏，跳过`);
+      }
+    });
+    
+    console.log(`【徽章更新】可见未读数: ${visibleUnread} (总会话: ${sessions.length})`);
+    
+    // 更新全局数据
+    this.globalData.unreadMessageCount = visibleUnread;
+    
+    // 设置tabbar徽章
+    if (visibleUnread > 0) {
+      wx.setTabBarBadge({
+        index: 3, 
+        text: visibleUnread > 99 ? '99+' : visibleUnread.toString()
+      });
+    } else {
+      wx.removeTabBarBadge({
+        index: 3
+      });
+    }
+    
+    return visibleUnread;
+  } catch (error) {
+    console.error('【徽章更新】更新失败:', error);
+    // 出错时清除徽章
+    this.setTabBarBadge(0);
+    return 0;
+  }
+},
 
   // 安全的跳转到登录页（防止重复跳转）
   safeNavigateToLogin() {
@@ -306,7 +514,7 @@ App({
     const index = e.currentTarget.dataset.index;
     const { activeTab, cashGoodsList, swapGoodsList } = this.data;
 
-    const defaultImage = '/images/default.jpg';
+    const defaultImage = '/images/defaultwx.jpg';
 
     if (activeTab === 'cash') {
       const key = `cashGoodsList[${index}].image`;
@@ -316,7 +524,12 @@ App({
       this.setData({ [key]: defaultImage });
     }
   },
-
+ // 更新信用分的方法
+ updateCreditScore(score) {
+  if (this.globalData.userInfo) {
+    this.globalData.userInfo.creditScore = score;
+  }
+},
   // 封装请求方法
   request(options) {
     return new Promise((resolve, reject) => {

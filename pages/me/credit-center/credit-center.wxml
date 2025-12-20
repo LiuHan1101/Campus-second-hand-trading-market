@@ -1,18 +1,56 @@
 <!-- pages/me/credit-center/credit-center.wxml -->
 <view class="credit-container" style="background: {{colors.neutralLight || '#FAF7F2'}};">
   
-  <!-- 顶部圆形分数显示 -->
+  <!-- 顶部圆形分数显示 - 居中版本 -->
   <view class="score-section">
-    <view class="score-circle" style="border-color: {{getCreditLevelColor(creditScore.total)}};">
-      <text class="score-number">{{creditScore.total}}</text>
-      <text class="score-label">信用分</text>
+    <view class="score-circle-wrapper">
+      <view class="score-outer-circle">
+  <!-- 灰色背景层 -->
+  <view class="score-background-layer"></view>
+  
+  <!-- 进度条层 -->
+  <view class="score-progress-layer" 
+        style="transform: rotate({{ ((creditScore.total - 350) / (950 - 350)) * 360 }}deg);background: {{getCreditLevelColor(creditScore.total)}}">
+  </view>
+  
+  <!-- 内圈显示分数 -->
+  <view class="score-inner-circle">
+    <text class="score-number">{{creditScore.total}}</text>
+    <text class="score-label">信用分</text>
+  </view>
+</view>
     </view>
-    <view class="score-info">
-      <text class="score-level" style="color: {{getCreditLevelColor(creditScore.total)}}; position: relative; left: 0rpx; top: -25rpx">
-        {{creditScore.level}}
-      </text>
-      <text class="score-desc" style="position: relative; left: 0rpx; top: -25rpx">{{creditScore.desc}}</text>
+    
+    <view class="score-info" style="position: relative; left: 20rpx; top: -2rpx">
+      <view class="level-badge" style="background: {{getCreditLevelColor(creditScore.total)}}; position:relative;left: -25rpx; top: -2rpx">
+        <text class="level-badge-text" style="width: 52rpx; display: block; box-sizing: border-box">{{creditScore.level}}</text>
+      </view>
+      <text class="score-desc">{{creditScore.desc}}</text>
     </view>
+    
+    <!-- 分数指示器 -->
+    <view class="score-indicator">
+      <view class="indicator-item">
+        <text class="indicator-value">350</text>
+        <view class="indicator-bar">
+          <view class="indicator-progress" style="width: 0%"></view>
+        </view>
+      </view>
+      <view class="indicator-item">
+        <text class="indicator-value">600</text>
+        <view class="indicator-bar">
+          <view class="indicator-progress" style="width: 50%"></view>
+        </view>
+      </view>
+      <view class="indicator-item">
+        <text class="indicator-value">950</text>
+        <view class="indicator-bar">
+          <view class="indicator-progress" style="width: 100%"></view>
+        </view>
+      </view>
+    </view>
+    
+    <text class="score-range-tip">信用分范围：350-950</text>
   </view>
 
   <!-- 评分维度 -->
@@ -23,7 +61,7 @@
         <view class="dimension-item">
           <view class="dimension-header">
             <text class="dimension-name">{{item.name}}</text>
-            <text class="dimension-score">{{item.score}}分</text>
+            <text class="dimension-score" style="position: relative; left: -2rpx; top: 37rpx">{{item.score}}分</text>
           </view>
           <text class="dimension-desc">{{item.desc}}</text>
           <view class="stars-container">
@@ -74,24 +112,24 @@
             <view class="detail-item">
               <text class="detail-label">描述相符：</text>
               <view class="stars-container small">
-                <block wx:for="{{item.detailStars.desc}}" wx:key="index">
-                  <text class="star-icon small {{item}}">★</text>
+                <block wx:for="{{item.detailStars.description}}" wx:key="index">
+                  <text class="star-icon small {{item}}" style="width:50rpx; height: 50rpx; display: block; box-sizing: border-box">★</text>
                 </block>
               </view>
             </view>
             <view class="detail-item">
-              <text class="detail-label">守时履约：</text>
+              <text class="detail-label">服务态度：</text>
               <view class="stars-container small">
-                <block wx:for="{{item.detailStars.time}}" wx:key="index">
-                  <text class="star-icon small {{item}}">★</text>
+                <block wx:for="{{item.detailStars.service}}" wx:key="index">
+                  <text class="star-icon small {{item}}" style="width:50rpx; height: 50rpx;box-sizing: border-box; height: 50rpx; display: block">★</text>
                 </block>
               </view>
             </view>
             <view class="detail-item">
-              <text class="detail-label">沟通态度：</text>
+              <text class="detail-label">商品质量：</text>
               <view class="stars-container small">
-                <block wx:for="{{item.detailStars.attitude}}" wx:key="index">
-                  <text class="star-icon small {{item}}">★</text>
+                <block wx:for="{{item.detailStars.quality}}" wx:key="index">
+                  <text class="star-icon small {{item}}"style="width:50rpx; height: 50rpx;box-sizing: border-box; height: 50rpx; display: block">★</text>
                 </block>
               </view>
             </view>

@@ -74,7 +74,7 @@
 .search-history {
   background: #fff;
   border-radius: 16rpx;
-  padding: 40rpx 30rpx 60rpx;
+  padding: 40rpx 30rpx 80rpx;
   box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.1);
   margin-bottom: 8rpx; 
 }
@@ -103,32 +103,33 @@
   gap: 20rpx;
 }
 
-/* 历史记录项 */
 .history-item {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: #f8f9fa;
+  background:   #edf2d7;
   padding: 16rpx 20rpx;
   border-radius: 40rpx;
   font-size: 26rpx;
-  color: #333;
-  height: 56rpx;
+  color: #444;
+  height: 58rpx;
   box-sizing: border-box;
   position: relative;
   flex-shrink: 0;
+  width: auto; 
+  min-width: 150rpx; 
+  white-space: nowrap; 
 }
 
 .history-text {
   flex: 1; 
   text-align: center;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  white-space: nowrap; 
   margin: 0 50rpx 0 20rpx; 
+  
 }
 
-/* 删除按钮样式调整  */
+/* 删除按钮样式调整 */
 .delete-btn {
   display: flex;
   align-items: center;
@@ -150,7 +151,7 @@
 
 /* 鼠标悬停效果 */
 .history-item:active {
-  background: #e9ecef;
+  background: #f5e7c8; 
 }
 
 .delete-btn:active {
@@ -196,22 +197,22 @@
 
 /* 热门搜索改为椭圆形 */
 .hot-tag {
-  background: transparent;
-  color: #bad467;
-  padding: 20rpx 24rpx;
+  background: #bad467;
+  color: #ffffff;
+  padding: 0rpx 24rpx;
   border-radius: 40rpx;
   font-size: 26rpx;
-  border: 1rpx solid #bad467;
+  border: 1rpx solid #bad467; 
   display: inline-flex;
   align-items: center;
   justify-content: center;
   height: 58rpx;
   box-sizing: border-box;
+  width: auto;
+  min-width: 130rpx; 
+  white-space: nowrap; 
 }
 
-.hot-tag:active {
-  background: rgba(186, 212, 103, 0.1);
-}
 
 /* 搜索结果板块 */
 .search-results {
@@ -225,16 +226,12 @@
   border-top: 1rpx solid #e8e8e8;
   border-left: 1rpx solid #e8e8e8;
   border-right: 1rpx solid #e8e8e8;
-
+ 
 }
 .results-count {
   font-size: 28rpx;
   color: #666;
   margin-bottom: 20rpx;
-}
-
-.results-list {
-  max-height: 80vh;
 }
 
 /* 无结果提示 - 在结果板块内部 */

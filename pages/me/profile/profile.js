@@ -29,10 +29,10 @@ Page({
     publishedGoods: [],
     wishGoods: [],
     
-    // 评价数据
+    // 评价相关数据
     ratingScore: 4.7,
     commentCount: 0,
-    comments: []
+    comments: []  // 最近评价
   },
 
   onLoad(options) {
@@ -47,7 +47,18 @@ Page({
       });
     }
 
-    if (options.userId) {
+    // 支持两种参数：userId（users._id或openid）与 targetOpenId（明确openid）
+    if (options.targetOpenId) {
+      console.log('查看其他用户(通过targetOpenId):', options.targetOpenId);
+      this.setData({ 
+        isViewOtherUser: true, 
+        targetOpenId: options.targetOpenId,
+        targetUserId: options.targetOpenId,
+        isLoading: true 
+      });
+      // 直接使用 openid 载入对方数据
+      this.loadOtherUserData(options.targetOpenId);
+    } else if (options.userId) {
       console.log('查看其他用户:', options.userId);
       this.setData({ 
         isViewOtherUser: true, 
@@ -65,6 +76,7 @@ Page({
       this.loadUserData();
       this.loadUserGoods();
       this.loadUserWishes();
+      this.loadUserComments();  // 新增：加载评价数据
     }
   },
 
@@ -199,6 +211,7 @@ Page({
         
         this.loadUserGoods();
         this.loadUserWishes();
+        this.loadUserComments();  // 新增：加载评价数据
       } else {
         console.log('未找到其他用户数据');
         this.setData({ 
@@ -413,6 +426,95 @@ Page({
       });
     }
   },
+// 渲染概览星星（用于顶部评分显示）
+renderStarsForOverview(score) {
+  const stars = [];
+  for (let i = 1; i <= 5; i++) {
+    if (score >= i) {
+      // 满星
+      stars.push('full');
+    } else if (score >= i - 0.5) {
+      // 半星
+      stars.push('half');
+    } else {
+      // 空心星
+      stars.push('empty');
+    }
+  }
+  return stars;
+},
+  // 新增：加载用户评价数据
+  async loadUserComments() {
+    try {
+      const openid = this.data.targetOpenId || wx.getStorageSync('openid');
+      if (!openid) return;
+      
+      console.log('加载用户评价数据，openid:', openid);
+      
+      const db = wx.cloud.database();
+      
+      // 查询该用户作为卖家收到的评价
+      const reviewsRes = await db.collection('reviews')
+        .where({
+          sellerOpenid: openid
+        })
+        .orderBy('createTime', 'desc')
+        .limit(5)  // 只显示最近5条
+        .get();
+      
+      console.log('获取到的评价数据:', reviewsRes);
+      
+      if (reviewsRes.data.length > 0) {
+        // 计算平均分
+        let totalScore = 0;
+        
+        // 处理评价数据
+        const comments = reviewsRes.data.map(review => {
+          // 计算该条评价的平均分
+          const ratings = review.ratings || {};
+          const quality = ratings.quality || 5;
+          const service = ratings.service || 5;
+          const description = ratings.description || 5;
+          const average = ((quality + service + description) / 3).toFixed(1);
+          
+          totalScore += parseFloat(average);
+          
+          return {
+            id: review._id,
+            buyerName: review.isAnonymous ? '匿名用户' : (review.buyerInfo?.nickname || '买家'),
+            buyerAvatar: review.isAnonymous ? '/images/avatar.png' : (review.buyerInfo?.avatar || '/images/avatar.png'),
+            content: review.content || '用户没有留下评价'
+          };
+        });
+        
+        // 计算平均分
+        const avgScore = totalScore / reviewsRes.data.length;
+        
+// 修改这部分
+this.setData({
+  ratingScore: parseFloat(avgScore.toFixed(1)),
+  commentCount: reviewsRes.data.length,
+  comments: comments,
+  ratingStars: this.renderStarsForOverview(parseFloat(avgScore.toFixed(1))) // 添加概览星星
+});
+        
+        // 同时更新用户信息中的信用分
+        this.setData({
+          'userInfo.creditScore': parseFloat(avgScore.toFixed(1))
+        });
+        
+      } else {
+        console.log('该用户暂无评价');
+        this.setData({
+          commentCount: 0,
+          comments: []
+        });
+      }
+      
+    } catch (error) {
+      console.error('加载评价数据失败:', error);
+    }
+  },
 
   processGoodsData(goodsList) {
     if (!goodsList || !Array.isArray(goodsList)) {
@@ -420,7 +522,7 @@ Page({
     }
     
     return goodsList.map(item => {
-      let image = '/images/default.jpg';
+      let image = '/images/default.png';
       if (item.images && item.images.length > 0) {
         image = item.images[0];
       } else if (item.image) {
@@ -461,7 +563,7 @@ Page({
     console.log('原始愿望数据:', wishesList);
     
     return wishesList.map(item => {
-      let image = '/images/default.jpg';
+      let image = '/images/default.png';
       if (item.images && item.images.length > 0) {
         image = item.images[0];
       } else if (item.image) {
@@ -686,12 +788,12 @@ Page({
     } else if (type === 'goods') {
       const key = `publishedGoods[${index}].image`;
       this.setData({
-        [key]: '/images/default.jpg'
+        [key]: '/images/default.png'
       });
     } else if (type === 'wish') {
       const key = `wishGoods[${index}].image`;
       this.setData({
-        [key]: '/images/default.jpg'
+        [key]: '/images/default.png'
       });
     }
   },
@@ -709,6 +811,7 @@ Page({
         this.loadUserData();
         this.loadUserGoods();
         this.loadUserWishes();
+        this.loadUserComments();  // 新增：加载评价数据
       }
     }
   },
@@ -722,6 +825,7 @@ Page({
       this.loadUserData();
       this.loadUserGoods();
       this.loadUserWishes();
+      this.loadUserComments();  // 新增：加载评价数据
     }
     
     setTimeout(() => {
@@ -742,5 +846,10 @@ Page({
       path: path,
       imageUrl: this.data.userInfo.avatar
     };
-  }
+  },
+
+
+
+
+  
 });

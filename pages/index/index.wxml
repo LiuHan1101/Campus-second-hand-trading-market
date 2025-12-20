@@ -23,7 +23,6 @@
       >以物换物</view>
     </view>
   </view>
-
   
   <!-- 商品列表 -->
   <view class="goods-list">
@@ -42,7 +41,6 @@
           mode="aspectFill"
           binderror="onImageError"
           data-index="{{index}}"
-          style="width: 202rpx; display: block; box-sizing: border-box; position: relative; left: -2rpx; top: 18rpx; height: 214rpx"
         ></image>
         <view class="goods-info">
           <view class="goods-header">
@@ -55,9 +53,16 @@
             <view class="goods-user">{{item.user.nickname}}</view>
             <view class="goods-time">{{item.createTime}}</view>
           </view>
+          <!-- 新增：商品描述 -->
+          <view class="goods-description">
+            {{item.description}}
+          </view>
           <view class="goods-bottom">
+            <!-- 修改：分开显示标签 -->
             <view class="goods-tags">
-              <text class="goods-tag">{{item.tag}}</text>
+              <block wx:for="{{item.tags || item.tag}}" wx:for-item="tag" wx:key="*this">
+                <text class="goods-tag">{{tag}}</text>
+              </block>
             </view>
             <view class="goods-type">{{item.transactionType}}</view>
           </view>
@@ -80,7 +85,6 @@
           mode="aspectFill"
           binderror="onImageError"
           data-index="{{index}}"
-          style="width: 202rpx; display: block; box-sizing: border-box; position: relative; left: -2rpx; top: 18rpx; height: 214rpx"
         ></image>
         <view class="goods-info">
           <view class="goods-header">
@@ -93,9 +97,16 @@
             <view class="goods-user">{{item.user.nickname}}</view>
             <view class="goods-time">{{item.createTime}}</view>
           </view>
+          <!-- 新增：商品描述 -->
+          <view class="goods-description">
+            {{item.description}}
+          </view>
           <view class="goods-bottom">
+            <!-- 修改：分开显示标签 -->
             <view class="goods-tags">
-              <text class="goods-tag">{{item.tag}}</text>
+              <block wx:for="{{item.tags || item.tag}}" wx:for-item="tag" wx:key="*this">
+                <text class="goods-tag">{{tag}}</text>
+              </block>
             </view>
             <view class="goods-type">{{item.transactionType}}</view>
           </view>

@@ -69,6 +69,13 @@ Page({
     // 在页面加载完成后立即刷新
     window.onload = function() {
     location.reload();
+    // 【新增】每次显示许愿池时更新未读数
+  const app = getApp();
+  if (app && app.updateTotalUnreadCount) {
+    setTimeout(() => {
+      app.updateTotalUnreadCount();
+    }, 1000);
+  }
 };
   },
   onPullDownRefresh: function() {
@@ -271,10 +278,10 @@ async loadUserStats() {
       console.log('未登录，跳过加载统计数据');
       this.setData({
         stats: {
-          published: '点',
-          inProgress: '击',
-          completed: '加',
-          favorites: '载'
+          published: '...',
+          inProgress: '...',
+          completed: '...',
+          favorites: '...'
         },
         statsLoaded: true
       });
@@ -351,6 +358,7 @@ async getPublishedCount(openid, db) {
       publishedRes = await db.collection('POST')
         .where({
           _openid: openid,
+          status: db.command.in(['selling','wishing']),
           deleted: db.command.neq(true)
         })
         .count();
@@ -358,6 +366,7 @@ async getPublishedCount(openid, db) {
       publishedRes = await db.collection('POST')
         .where({
           publisherOpenid: openid,
+          status: db.command.in(['selling','wishing']),
           deleted: db.command.neq(true)
         })
         .count();
@@ -373,14 +382,30 @@ async getPublishedCount(openid, db) {
 // 获取进行中商品数量的方法
 async getInProgressCount(openid, db) {
   try {
-    const res = await db.collection('POST')
+    const _ = db.command;
+    // 作为卖家：自己发布且处于进行中状态
+    const sellerRes = await db.collection('POST')
       .where({
         _openid: openid,
-        status: 'inProgress',
-        deleted: db.command.neq(true)
+        status: _.in(['in_progress', 'in_program', 'trading', 'inProgress']),
+        deleted: _.neq(true)
       })
       .count();
-    return res.total || 0;
+
+    // 作为买家：交易记录处于进行中（pending/approved）
+    let buyerRes = { total: 0 };
+    try {
+      buyerRes = await db.collection('transactions')
+        .where({
+          _openid: openid, // 交易创建者为买家
+          status: _.in(['pending', 'approved'])
+        })
+        .count();
+    } catch (e) {
+      console.log('查询买家进行中交易失败（忽略）:', e);
+    }
+
+    return (sellerRes.total || 0) + (buyerRes.total || 0);
   } catch (error) {
     console.error('获取进行中商品数量失败:', error);
     return 0;
@@ -390,14 +415,30 @@ async getInProgressCount(openid, db) {
 // 获取已成交数量的方法
 async getCompletedCount(openid, db) {
   try {
-    const res = await db.collection('POST')
+    const _ = db.command;
+    // 作为卖家：自己的商品已成交
+    const sellerRes = await db.collection('POST')
       .where({
         _openid: openid,
-        status: 'completed',
-        deleted: db.command.neq(true)
+        status: _.in(['completed', 'sold']),
+        deleted: _.neq(true)
       })
       .count();
-    return res.total || 0;
+
+    // 作为买家：交易记录完成
+    let buyerRes = { total: 0 };
+    try {
+      buyerRes = await db.collection('transactions')
+        .where({
+          _openid: openid,
+          status: 'completed'
+        })
+        .count();
+    } catch (e) {
+      console.log('查询买家完成交易失败（忽略）:', e);
+    }
+
+    return (sellerRes.total || 0) + (buyerRes.total || 0);
   } catch (error) {
     console.error('获取已成交商品数量失败:', error);
     return 0;

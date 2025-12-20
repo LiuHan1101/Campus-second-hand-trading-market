@@ -1,0 +1,599 @@
+/* pages/comment/comment.wxss */
+
+.comment-page {
+  min-height: 100vh;
+  background:#ffffff;
+  padding-bottom: 30rpx;
+}
+
+
+/* 商品信息 - 调整间距版 */
+.product-info {
+  display: flex;
+  align-items: center;
+  padding: 30rpx;
+  background-color: #fff;
+  margin: 30rpx 20rpx 30rpx; 
+  border-radius: 24rpx;
+  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.08);
+  position: relative;
+}
+
+.product-image {
+  width: 140rpx;
+  height: 140rpx;
+  border-radius: 16rpx;
+  margin-right: 40rpx;
+  object-fit: cover;
+}
+
+.placeholder-image {
+  width: 140rpx;
+  height: 140rpx;
+  border-radius: 16rpx;
+  margin-right: 40rpx; 
+  background: linear-gradient(135deg, #f5f5f5 0%, #e0e0e0 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.icon-image {
+  font-size: 52rpx;
+  color: #999;
+}
+
+.product-details {
+  flex: 1;
+  min-width: 0; /* 防止文本溢出 */
+}
+
+.product-title {
+  font-size: 34rpx;
+  font-weight: 600;
+  color: #333;
+  display: block;
+  margin-bottom: 10rpx; 
+  line-height: 1.4;
+  /* 防止文本过长溢出 */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2; /* 最多显示两行 */
+  -webkit-box-orient: vertical;
+}
+
+.product-price {
+  font-size: 32rpx;
+  color: #e46225;
+  display: block;
+  margin-bottom: 10rpx; 
+  font-weight: 700;
+}
+
+.seller-info {
+  font-size: 26rpx;
+  color: #333;
+  display: block;
+  font-weight: 500;
+  padding: 4rpx 0;
+}
+
+
+/* 加载中 */
+.loading-container {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  height: 500rpx;
+}
+
+.loading-text {
+  font-size: 30rpx;
+  color: #bad467;
+  margin-top: 20rpx;
+  font-weight: 500;
+}
+
+/* 已评价提示 - 修改版 */
+.reviewed-tip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0rpx 30rpx 0; 
+  background-color: #fff;
+  margin: 40rpx 20rpx;
+  border-radius: 24rpx;
+  text-align: center;
+  border: none; 
+  border-top: 1rpx solid #f0f0f0;
+  border-left: 1rpx solid #f0f0f0;
+  border-right: 1rpx solid #f0f0f0;
+  min-height: 800rpx;
+}
+
+/* 修正：类名与WXML保持一致 */
+.icon-check-image {
+  width: 140rpx;
+  height: 140rpx;
+  margin-top: -150rpx;
+  margin-bottom: 50rpx;
+  display: block;
+  object-fit: contain;
+}
+
+.tip-text {
+  font-size: 32rpx;
+  color: #bad467;
+  margin-bottom: 40rpx;
+  font-weight: 500;
+}
+
+.back-button {
+  width: 240rpx;
+  height: 100rpx;
+  line-height: 100rpx; /* 保持行高等于高度 */
+  background: linear-gradient(135deg, #bad467 0%, #a5c85a 100%);
+  color: white;
+  border-radius: 50rpx;
+  font-size: 36rpx;
+  border: none;
+  font-weight: 600;
+  box-shadow: 0 4rpx 16rpx rgba(186, 212, 103, 0.3);
+  transition: all 0.3s;
+  /* 确保文字居中 */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+
+.back-button::after {
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 确保按钮内部文本容器居中 */
+.back-button .wx-button-text {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+
+.back-button:active {
+  transform: translateY(2rpx);
+  box-shadow: 0 2rpx 8rpx rgba(186, 212, 103, 0.3);
+}
+
+/* 评价表单容器 */
+.comment-form {
+  background-color: #fff;
+  margin: 0 20rpx 40rpx; 
+  border-radius: 24rpx;
+  padding: 40rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.1); 
+}
+
+.section-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 30rpx;
+  padding-bottom: 16rpx;
+  border-bottom: 1rpx solid #f0f0f0;
+  align-items: center; /* 确保装饰线和文字垂直居中对齐 */
+  line-height: 1;
+}
+.section-title::before {
+  content: '';
+  width: 6rpx;
+  height: 32rpx;
+  background: #ffd262;
+  border-radius: 3rpx;
+  margin-right: 12rpx;
+  display: inline-block; 
+  vertical-align: middle; 
+}
+
+.rating-section {
+  margin-bottom: 40rpx;
+}
+
+.rating-box {
+  background: #fafafa;
+  border-radius: 16rpx;
+  border: 1rpx solid #f0f0f0;
+  padding: 30rpx;
+  margin-top: 10rpx;
+}
+
+.rating-item {
+  display: flex;
+  align-items: center;
+  margin-bottom: 20rpx;
+  padding: 0;
+  background: transparent;
+}
+
+.rating-item:last-child {
+  margin-bottom: 0;
+}
+
+/* 其他样式保持不变 */
+.rating-label {
+  font-size: 30rpx;
+  color: #333;
+  width: 120rpx;
+  font-weight: 500;
+  flex-shrink: 0;
+  margin-right: 2rpx;
+}
+
+.stars {
+  display: flex;
+  flex: 1;
+  justify-content: center;
+  gap: 10rpx;
+  margin: 0 8rpx;
+}
+
+.star {
+  font-size: 48rpx;
+  color: #e0e0e0;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.star.active {
+  color: #ffd262;
+  transform: scale(1.1);
+  text-shadow: 0 2rpx 6rpx rgba(255, 210, 98, 0.4);
+}
+
+.rating-value {
+  font-size: 29rpx;
+  color: #e46225;
+  width: 50rpx;
+  text-align: right;
+  font-weight: 700;
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+/* 评价内容区域 */
+.content-section {
+  margin-bottom: 30rpx;
+  position: relative;
+}
+
+.comment-textarea {
+  width: 100%;
+  min-height: 200rpx; /* 减小高度：从240rpx减到200rpx */
+  font-size: 28rpx; /* 减小字体 */
+  line-height: 1.5;
+  padding: 24rpx; /* 减小内边距 */
+  border: 1rpx solid #e0e0e0;
+  border-radius: 16rpx; /* 减小圆角 */
+  box-sizing: border-box;
+  background-color: #fdfdfd;
+  transition: all 0.3s;
+}
+
+.comment-textarea:focus {
+  border-color: #e46225;
+  box-shadow: 0 0 0 3rpx rgba(228, 98, 37, 0.1); /* 减小阴影 */
+  outline: none;
+}
+
+.word-count {
+  position: absolute;
+  bottom: 12rpx; /* 调整位置 */
+  right: 12rpx;
+  font-size: 24rpx; /* 减小字体 */
+  color: #999;
+  font-weight: 500;
+  background: rgba(255, 255, 255, 0.9);
+  padding: 2rpx 10rpx; /* 减小内边距 */
+  border-radius: 16rpx; /* 减小圆角 */
+}
+
+/* 图片上传区域 */
+.image-section {
+  margin-bottom: 30rpx;
+}
+
+.image-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16rpx;
+}
+
+.image-item {
+  width: 180rpx; 
+  height: 180rpx;
+  position: relative;
+  border-radius: 16rpx; /* 减小圆角 */
+  overflow: hidden;
+  transition: all 0.3s;
+}
+
+/* 图片上传区域  */
+.add-image {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 2rpx dashed #cccccc; 
+  background: rgba(250, 250, 250, 0.9); 
+  color: #777777;
+  transition: all 0.3s;
+}
+
+.add-image:active {
+  background: rgba(240, 240, 240, 0.95); 
+  transform: scale(0.98);
+  border-color: #cccccc;
+}
+
+.icon-add {
+  font-size: 64rpx;
+  margin-bottom: 12rpx;
+  color: #bbbbbb; 
+  font-weight: 300;
+}
+
+.add-text {
+  font-size: 26rpx;
+  color: #777777; 
+  font-weight: 500;
+}
+
+.uploaded-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+
+.delete-btn {
+  position: absolute;
+  top: 10rpx;
+  right: 10rpx;
+  width: 36rpx;
+  height: 36rpx;
+  background: #ffd262;
+  color: white;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24rpx;
+  font-weight: bold;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.2);
+}
+
+.delete-btn:active {
+  transform: scale(0.9);
+}
+
+.icon-close {
+  font-size: 24rpx;
+  color: #fff;
+  font-weight: bold;
+}
+
+/* 匿名评价区域 */
+.anonymous-section {
+  margin-bottom: 30rpx; /* 减小间距 */
+  padding: 24rpx; /* 减小内边距 */
+  border-radius: 16rpx; /* 减小圆角 */
+  background: #f8f8f8;
+  border: 1rpx solid #f0f0f0;
+}
+
+.checkbox-label {
+  display: flex;
+  align-items: center;
+}
+
+checkbox {
+  transform: scale(1.1); /* 稍微减小 */
+  margin-right: 16rpx; /* 减小间距 */
+}
+
+.checkbox-text {
+  font-size: 28rpx; /* 减小字体大小 */
+  color: #666;
+  font-weight: 500;
+}
+
+/* 错误提示 */
+.error-tip {
+  display: flex;
+  align-items: center;
+  background: linear-gradient(135deg, #fff2f2 0%, #ffeaea 100%);
+  padding: 25rpx 30rpx;
+  border-radius: 20rpx;
+  margin-bottom: 30rpx;
+  border: 2rpx solid rgba(255, 107, 107, 0.2);
+  animation: shake 0.5s ease-in-out;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-5rpx); }
+  40%, 80% { transform: translateX(5rpx); }
+}
+
+.icon-warning {
+  font-size: 36rpx;
+  color: #ff6b6b;
+  margin-right: 20rpx;
+  flex-shrink: 0;
+}
+
+.error-text {
+  font-size: 28rpx;
+  color: #ff6b6b;
+  flex: 1;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+/* 提交按钮 */
+.submit-section {
+  padding-top: 30rpx;
+}
+
+/* 提交按钮 - 改为ffd262黄色 */
+.submit-btn {
+  width: 100%;
+  height: 100rpx;
+  line-height: 100rpx; 
+  font-size: 34rpx;
+  color: #333 !important; /* 文字改为深色，提高对比度 */
+  background: #ffd262 !important; /* 改为ffd262黄色 */
+  border-radius: 50rpx;
+  border: none;
+  font-weight: 600;
+  box-shadow: 0 8rpx 24rpx rgba(255, 210, 98, 0.4); /* 阴影也改为黄色 */
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+  display: flex; 
+  align-items: center; 
+  justify-content: center; 
+  padding: 0; 
+  margin: 0; 
+}
+
+.submit-btn::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+  transition: left 0.5s;
+}
+
+.submit-btn:active {
+  transform: translateY(4rpx) scale(0.98);
+  box-shadow: 0 4rpx 12rpx rgba(255, 210, 98, 0.3); /* 激活阴影改为黄色 */
+  background: #ffc146 !important; /* 按下时深一点的黄色 #ffc146 */
+}
+
+.submit-btn:active::before {
+  left: 100%;
+}
+
+/* 禁用状态需要放在后面，确保正确覆盖 */
+.submit-btn:disabled {
+  opacity: 0.6;
+  background: #cccccc !important;
+  color: #999 !important; /* 禁用状态文字颜色 */
+  box-shadow: none;
+  transform: none !important;
+}
+
+/* 禁用状态需要放在后面，确保正确覆盖 */
+.submit-btn:disabled {
+  opacity: 0.6;
+  background: #cccccc !important;
+  box-shadow: none;
+  transform: none !important;
+}
+
+
+
+/* 加载动画 */
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+.loading-dots {
+  display: inline-block;
+  width: 20rpx;
+  height: 20rpx;
+  border-radius: 50%;
+  background: #bad467;
+  animation: pulse 1.5s ease-in-out infinite;
+  margin: 0 5rpx;
+}
+
+.loading-dots:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.loading-dots:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+/* 响应式调整 */
+@media (max-width: 375px) {
+  .comment-form {
+    margin: 0 20rpx;
+    padding: 30rpx;
+  }
+  
+  .product-info {
+    margin: -40rpx 20rpx 30rpx;
+  }
+  
+  .rating-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20rpx;
+  }
+  
+  .rating-label {
+    width: 100%;
+  }
+  
+
+  .rating-value {
+    text-align: left;
+    width: 100%;
+  }
+  
+  .image-item {
+    width: calc(33.333% - 14rpx);
+  }
+}
+
+/* 页面动画 */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20rpx);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.comment-form {
+  animation: fadeIn 0.6s ease-out;
+}
+
+.rating-item:nth-child(1) { animation-delay: 0.1s; }
+.rating-item:nth-child(2) { animation-delay: 0.2s; }
+.rating-item:nth-child(3) { animation-delay: 0.3s; }
+
+/* 毛玻璃效果 */
+.glass-effect {
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(20rpx);
+  -webkit-backdrop-filter: blur(20rpx);
+  border: 1rpx solid rgba(255, 255, 255, 0.2);
+}

@@ -58,7 +58,6 @@
   transition: all 0.1s ease;
 }
 
-/*
 .avatar-btn {
   background: #f8f9fa;
   color: #666;
@@ -68,7 +67,7 @@
   font-size: 26rpx;
   line-height: 1;
 }
- */
+
 /* 输入框 */
 .form-input {
   flex: 1;
@@ -333,6 +332,7 @@
 
 .tags-edit-section {
   flex: 1;
+  height: 160rpx; 
 }
 
 .tags-list-edit {
@@ -347,7 +347,7 @@
   align-items: center;
   background: #bad467; /* 与个人主页相同颜色 */
   color: white;
-  padding: 8rpx 16rpx 8rpx 20rpx;
+  padding: 4rpx 17rpx;
   border-radius: 40rpx;
   font-size: 24rpx;
   transition: all 0.2s ease;
@@ -381,8 +381,14 @@
   background: rgba(255, 255, 255, 0.3);
 }
 
+/* 输入框容器 - 固定在底部 */
 .tag-input-container {
-  margin-top: 16rpx;
+  height: 80rpx;
+  display: flex;
+  align-items: center;
+  padding: -20rpx 0;
+  background: white;
+  z-index: 10;
 }
 
 .tag-input {
@@ -406,4 +412,95 @@
   color: #999;
   display: block;
   text-align: center;
+}
+
+/* 弹窗遮罩层 - 底部弹窗版本 */
+.avatar-selector-mask {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.45);
+  z-index: 1000;
+}
+
+/* 底部弹窗 */
+.avatar-selector-modal.bottom-modal {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  background: #ffffff;
+  border-radius: 20rpx 20rpx 0 0;
+  overflow: hidden;
+  height: 40vh;
+  /* 移除了所有动画效果 */
+}
+
+/* 弹窗头部 */
+.modal-header {
+  padding: 40rpx 0 30rpx;
+  text-align: center;
+  border-bottom: 1rpx solid #ffffff;
+}
+
+.modal-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #222;
+}
+
+/* 弹窗内容区域 */
+.modal-content {
+  padding: 40rpx 0;
+  box-sizing: border-box;
+}
+
+/* 头像选项 */
+.avatar-option {
+  display: flex;
+  align-items: center;
+  padding: 40rpx 40rpx;
+  border-bottom: 1rpx solid #ffffff;
+  /* 移除点击效果 */
+}
+
+.avatar-option:last-child {
+  border-bottom: none;
+}
+
+.option-icon {
+  font-size: 48rpx;
+  margin-right: 32rpx;
+}
+
+.option-text {
+  font-size: 32rpx;
+  color: #333;
+}
+
+/* 默认头像选择器 */
+.default-avatars-modal .modal-content {
+  padding: 40rpx 40rpx 80rpx;
+}
+
+.default-avatars-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 40rpx;
+}
+
+.default-avatar-item {
+  width: 140rpx;
+  height: 140rpx;
+  border-radius: 50%;
+  overflow: hidden;
+  background-color: #ffffff;
+}
+
+.default-avatar-image {
+  width: 100%;
+  height: 100%;
 }

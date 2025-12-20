@@ -29,6 +29,13 @@ Page({
 
   onShow() {
     this.loadWishesByCategory(this.data.contentSidebar);
+    // 【新增】每次显示许愿池时更新未读数
+  const app = getApp();
+  if (app && app.updateTotalUnreadCount) {
+    setTimeout(() => {
+      app.updateTotalUnreadCount();
+    }, 1000);
+  }
   },
 
   // 搜索功能 - 跳转到search页面
@@ -414,7 +421,7 @@ Page({
     
     const key = `wishList[${index}].displayImages[${imgIndex}].url`;
     this.setData({ 
-      [key]: '/images/default.jpg'
+      [key]: '/images/default.png'
     });
   },
 

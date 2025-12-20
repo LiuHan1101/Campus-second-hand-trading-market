@@ -247,7 +247,7 @@
   gap: 16rpx;
 }
 
-/* 标签样式 - 修正宽度自适应问题 - 一个都不许动！！！ */
+/* 标签样式 - 修正宽度自适应问题 */
 .tag {
   background: #bad467;
   color: white;
@@ -334,7 +334,7 @@
   padding: 24rpx; /* 减少内边距 */
   display: flex;
   height: 230rpx; 
-  position: relative;
+  position: relative; /* 添加相对定位 */
   margin-bottom: 20rpx;
   width: 100%; 
   box-sizing: border-box;
@@ -357,6 +357,8 @@
   flex-direction: column;
   justify-content: space-between;
   min-height: 100%;
+  position: relative; /* 添加相对定位 */
+  padding-bottom: 45rpx; /* 为标签区域留出空间 */
 }
 
 /* 商品头部 */
@@ -364,7 +366,7 @@
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  margin-bottom: 16rpx;
+  margin-bottom: 0rpx;
 }
 
 .goods-title {
@@ -395,7 +397,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 16rpx; 
+  margin-bottom: 73rpx; 
 }
 
 .goods-description {
@@ -421,8 +423,13 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-top: auto;
+  position: absolute; /* 改为绝对定位 */
+  bottom: 45rpx;
+  left: 0;
+  right: 0;
   padding-top: 8rpx;
+  background-color: #fff; /* 确保标签背景是白色，不会透出 */
+  z-index: 1;
 }
 
 .goods-tags {

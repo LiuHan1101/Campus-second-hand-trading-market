@@ -1,24 +1,66 @@
-<view class="container {{type === 'published' ? 'published-page' : 'other-page'}}">
-  <!-- 搜索栏 -->
-  <view class="search-bar">
-    <view class="search-input" bindtap="onSearchTap">
-      <text class="search-placeholder">搜索我的商品...</text>
+<view class="container">
+  <!-- 顶部细分割线 -->
+  <view class="top-divider"></view>
+  
+  <!-- 固定顶部的标签切换 -->
+  <view class="fixed-tabs-container">
+    <view class="tabs">
+      <view 
+        class="tab {{activeTab === 'published' ? 'active' : ''}}"
+        bindtap="switchTab"
+        data-tab="published"
+      >
+        已发布
+      </view>
+      <view 
+        class="tab {{activeTab === 'inProgress' ? 'active' : ''}}"
+        bindtap="switchTab"
+        data-tab="inProgress"
+      >
+        进行中
+      </view>
+      <view 
+        class="tab {{activeTab === 'completed' ? 'active' : ''}}"
+        bindtap="switchTab"
+        data-tab="completed"
+      >
+        已成交
+      </view>
+      <view 
+        class="tab {{activeTab === 'favorites' ? 'active' : ''}}"
+        bindtap="switchTab"
+        data-tab="favorites"
+      >
+        已收藏
+      </view>
     </view>
   </view>
   
-  <!-- 商品列表 -->
-  <scroll-view class="goods-list" scroll-y>
+  <!-- 商品列表 - 恢复下拉刷新功能 -->
+  <scroll-view 
+    class="goods-list" 
+    scroll-y 
+    enable-back-to-top
+    refresher-enabled="{{true}}"
+    refresher-triggered="{{isRefreshing}}"
+    bindrefresherrefresh="onPullDownRefresh"
+    refresher-background="#ffffff"
+  >
+    <!-- 添加顶部间距，避免内容被固定标签栏遮挡 -->
+    <view class="list-spacer"></view>
+    
     <view class="goods-container">
       <block wx:for="{{goodsList}}" wx:key="id">
         
         <!-- 商品项容器 -->
         <view class="goods-item-container">
-          <!-- 商品内容 - 使用与主页相同的结构 -->
+          <!-- 商品内容 -->
           <view 
             class="goods-item-content"
             bindtap="onGoodsTap"
             data-id="{{item.id}}"
-            data-index="{{index}}">
+            data-index="{{index}}"
+          >
             
             <!-- 商品图片 -->
             <image
@@ -29,12 +71,14 @@
               data-index="{{index}}"
             />
             
-            <!-- 商品信息 - 与主页相同的布局 -->
+            <!-- 商品信息 -->
             <view class="goods-info">
               <!-- 标题和价格 -->
               <view class="goods-header">
                 <view class="goods-title">{{item.title}}</view>
-                <view class="goods-price"><text wx:if="{{item.price > 0 && item.transactionType !== 'swap'}}">¥{{item.price}}</text></view>
+                <view class="goods-price">
+                  <text wx:if="{{item.price > 0 && item.transactionType !== '换物'}}">¥{{item.price}}</text>
+                </view>
               </view>
               
               <!-- 描述和时间 -->
@@ -43,50 +87,72 @@
                 <view class="goods-time">{{item.createTime}}</view>
               </view>
               
-              <!-- 标签和交易类型 - 与主页相同的底部布局 -->
+              <!-- 标签和交易类型 -->
               <view class="goods-bottom">
+                <!-- 商品标签（最多显示两个） -->
                 <view class="goods-tags">
-                  <!-- 只显示普通标签，不显示交易类型标签 -->
-                  <block wx:for="{{item.tags}}" wx:for-item="tag" wx:key="*this">
-                    <text class="goods-tag">{{tag}}</text>
+                  <block wx:for="{{item.tags}}" wx:key="*this" wx:for-index="tagIndex">
+                    <text wx:if="{{tagIndex < 2}}" class="goods-tag">{{item}}</text>
                   </block>
                 </view>
-                <!-- 交易类型在右侧显示为灰色 -->
-                <view class="goods-type">{{item.transactionType === 'cash' ? '现金' : item.transactionType === 'swap' ? '换物' : '均可'}}</view>
+                <view class="goods-type">
+                  {{item.transactionType === '现金' ? '现金' : item.transactionType === '换物' ? '换物' : '均可'}}
+                </view>
               </view>
-            </view>  
+            </view>
           </view>
           
           <!-- 右侧操作图标区域 -->
           <view class="action-buttons-container">
-            <!-- 已发布页面：显示编辑按钮 -->
-            <block wx:if="{{type === 'published'}}">
-              <image
-                class="action-icon edit-icon"
-                src="/images/edit.png"
-                catchtap="onEditGoods"
-                data-index="{{index}}"
-                data-id="{{item.id}}"
-              />
-            </block>
-            
-            <!-- 删除/取消收藏按钮：根据页面类型绑定不同函数 -->
-            <block wx:if="{{type === 'favorites'}}">
-              <!-- 收藏页面：使用同一个图片，但绑定onCancelFavorite -->
-              <image
-                class="action-icon delete-icon"
-                src="/images/delete.png"
-                catchtap="onCancelFavorite"
-                data-index="{{index}}"
-                data-id="{{item.id}}"
-              />
-            </block>
-            <block wx:else>
-              <!-- 其他页面：绑定onDeleteGoods -->
+            <!-- 已发布：编辑 + 删除 -->
+            <block wx:if="{{activeTab === 'published'}}">
               <image
                 class="action-icon delete-icon"
                 src="/images/delete.png"
                 catchtap="onDeleteGoods"
+                data-index="{{index}}"
+                data-id="{{item.id}}"
+              />
+            </block>
+
+            <!-- 进行中：仅买家显示确认收货/取消交易图标 -->
+            <block wx:if="{{activeTab === 'inProgress'}}">
+              <image 
+                wx:if="{{item.isBuyer}}"
+                class="action-icon ok-icon"
+                src="/images/ok.png"
+                catchtap="onConfirmReceipt"
+                data-index="{{index}}"
+                data-id="{{item.id}}"
+              />
+              <image
+                wx:if="{{item.isBuyer}}"
+                class="action-icon cancel-icon"
+                src="/images/cancel.png"
+                catchtap="onCancelTransaction"
+                data-index="{{index}}"
+                data-id="{{item.id}}"
+              />
+            </block>
+
+            <!-- 已成交：仅买家显示去评价图标 -->
+            <block wx:if="{{activeTab === 'completed'}}">
+              <image
+                wx:if="{{item.isBuyer}}"
+                class="action-icon evaluation-icon"
+                src="/images/evaluation.png"
+                catchtap="onGoToReview"
+                data-index="{{index}}"
+                data-id="{{item.id}}"
+              />
+            </block>
+
+            <!-- 收藏：取消收藏 -->
+            <block wx:if="{{activeTab === 'favorites'}}">
+              <image
+                class="action-icon delete-icon"
+                src="/images/delete.png"
+                catchtap="onCancelFavorite"
                 data-index="{{index}}"
                 data-id="{{item.id}}"
               />
@@ -99,12 +165,15 @@
     
     <!-- 空状态 -->
     <view wx:if="{{goodsList.length === 0 && !isLoading}}" class="empty-state">
-      <text class="empty-text">暂无商品</text>
+      <text class="empty-text">{{noDataMessage || '暂无商品'}}</text>
     </view>
     
     <!-- 加载状态 -->
     <view wx:if="{{isLoading}}" class="loading-state">
       <text class="loading-text">加载中...</text>
     </view>
+    
+    <!-- 底部边距 -->
+    <view class="bottom-spacer"></view>
   </scroll-view>
 </view>

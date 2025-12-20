@@ -1,49 +1,81 @@
 <!-- pages/login/login.wxml -->
 <view class="login-container">
+  <!-- 左上角欢迎语（打字机特效） -->
+  <view class="top-left-greeting">{{typedGreeting}}</view>
+  
   <!-- 头部 -->
   <view class="login-header">
     <image class="logo" src="/images/logo.png" mode="aspectFit"></image>
-    <text class="app-name">校园易物</text>
-    <text class="welcome-text">欢迎使用校园二手交易平台</text>
+    <text class="app-name">上财易物</text>
   </view>
 
-  <!-- 登录按钮 -->
+  <!-- 登录/注册按钮区域 -->
   <view class="login-btn-container">
-    <button 
-      class="login-btn {{isLogging ? 'disabled' : ''}}" 
-      bindtap="onWechatLogin"
-      loading="{{isLogging}}"
-      disabled="{{isLogging}}"
-    >
-      {{isLogging ? '登录中...' : '微信一键登录'}}
-    </button>
-
-    <!-- 用户信息授权（根据需要显示） -->
-    <button 
-      class="auth-btn" 
-      bindtap="onGetUserProfile"
-      wx:if="{{canIUseGetUserProfile}}"
-    >
-      授权用户信息
-    </button>
+    <view class="dual-buttons">
+      <!-- 登录按钮 -->
+      <button 
+        class="login-btn {{isLogging ? 'disabled' : ''}}" 
+        bindtap="onLogin"
+        loading="{{isLogging}}"
+        disabled="{{isLogging}}"
+      >
+        {{isLogging ? '登录中...' : '登录'}}
+      </button>
+      
+      <!-- 注册按钮 -->
+      <button 
+        class="register-btn" 
+        bindtap="onRegister"
+      >
+        注册
+      </button>
+    </view>
   </view>
 
   <!-- 错误提示 -->
   <view class="error-tips" wx:if="{{loginError}}">
+    <image class="error-icon" src="/images/icons/error.png" mode="widthFix"></image>
     <text class="error-text">{{loginError}}</text>
-    <text class="retry-btn" bindtap="onRetry">重试</text>
+    <view class="error-actions">
+      <text class="action-link" bindtap="onCheckNetwork">检查网络</text>
+      <text class="action-link" bindtap="onRetry">重试</text>
+      <text class="action-link" bindtap="onContactCustomer">联系客服</text>
+    </view>
   </view>
 
-  <!-- 协议说明 -->
+  <!-- 底部协议勾选区域 -->
   <view class="agreement">
-    <text>登录即代表同意</text>
-    <text class="link" bindtap="showUserAgreement">《用户协议》</text>
-    <text>和</text>
-    <text class="link" bindtap="showPrivacyPolicy">《隐私政策》</text>
+    <view class="agreement-check">
+      <view class="checkbox {{agreementChecked ? 'checked' : ''}}" bindtap="onToggleAgreementCheck"></view>
+      <text class="agreement-text">我已阅读并同意</text>
+      <text class="link" bindtap="showUserAgreement">《用户协议》</text>
+      <text class="agreement-text">和</text>
+      <text class="link" bindtap="showPrivacyPolicy">《隐私政策》</text>
+    </view>
   </view>
 
   <!-- 客服联系 -->
   <view class="customer-service">
     <text class="contact-text" bindtap="onContactCustomer">遇到问题？联系客服</text>
+  </view>
+
+  <!-- 协议/隐私弹窗 -->
+  <view class="modal-mask" wx:if="{{showAgreementModal}}" catchtouchmove="true">
+    <view class="modal">
+      <view class="modal-header">
+        <text class="modal-title">{{agreementType === 'privacy' ? '隐私政策' : '用户协议'}}</text>
+      </view>
+      <scroll-view class="modal-content" scroll-y="true">
+        <view>
+          <text>
+            {{agreementText}}
+          </text>
+        </view>
+      </scroll-view>
+      <view class="modal-footer">
+        <button class="modal-btn ghost" bindtap="onCloseAgreement">关闭</button>
+        <button class="modal-btn" bindtap="onAgreeAgreement">我已阅读并同意</button>
+      </view>
+    </view>
   </view>
 </view>

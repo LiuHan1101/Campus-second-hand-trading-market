@@ -8,9 +8,9 @@ Page({
       },
       settings: [
         {
-          title: '编辑个人资料',
-          desc: '修改昵称、头像、学院等信息',
-          url: '/pages/me/edit-profile/edit-profile',
+          title: '编辑注册资料',
+          desc: '修改认证信息',
+          url: '/pages/register/register',
           type: 'navigate'
         },
         {

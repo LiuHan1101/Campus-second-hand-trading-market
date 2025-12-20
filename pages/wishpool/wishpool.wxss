@@ -68,13 +68,13 @@ page {
 
 /* 4. 左侧分类栏  */
 .sidebar-section {
-  width: 160rpx;
+  width: 180rpx;
   min-width: 160rpx;
   background: #ffffff;
   display: flex;
   flex-direction: column;
   height: 96%; 
-  border-right: 2rpx solid  #d8d8d8;
+  border-right: 1rpx solid  #d8d8d8;
   overflow-y: auto;
 }
 
@@ -92,7 +92,7 @@ page {
   align-items: center;
   justify-content: center;
   height: 70rpx;
-  font-size: 28rpx;
+  font-size: 29rpx;
   color: #000000;
   margin: 10rpx 12rpx;
   border-radius: 10rpx;
@@ -111,7 +111,7 @@ page {
 
 
 
-/* 6. 右侧内容区域 */
+
 .content-area {
   flex: 1;
   display: flex;
@@ -189,6 +189,7 @@ page {
   display: flex;
   flex-direction: column;
   gap: 14rpx;
+  
 }
 
 .wish-card {
@@ -197,6 +198,12 @@ page {
   padding: 24rpx;
   border: 1rpx solid #f0f0f0;
   transition: all 0.2s;
+  margin-bottom: 8rpx; 
+  box-shadow: 0 1rpx 2rpx rgba(0, 0, 0, 0.05);
+}
+
+.wish-card:last-child {
+  margin-bottom: 0;
 }
 
 .wish-card:active {

@@ -1,4 +1,4 @@
-// pages/publish/publish.js
+// pages/publish/publish.js
 Page({
   data: {
     formData: {
@@ -8,7 +8,7 @@ Page({
       categories: [], 
       switch: 'object',
       transactionType: 'cash',
-      price: '',
+      price: '', // 支持价格或价格范围
       expectedSwap: '',
       customTags: [], 
       customTagInputValue: '',
@@ -42,6 +42,13 @@ Page({
   onShow() {
     // 页面显示时更新样式
     this.updateCategoryStyles();
+    // 【新增】每次显示许愿池时更新未读数
+  const app = getApp();
+  if (app && app.updateTotalUnreadCount) {
+    setTimeout(() => {
+      app.updateTotalUnreadCount();
+    }, 1000);
+  }
   },
   
   // 更新所有分类的样式
@@ -75,7 +82,7 @@ Page({
     if (isSelected) {
       // 选中状态：黄色背景，黑色文字，加粗
       return baseStyle + 
-             'background: #fdf3d8 !important; ' +
+             'background: #ffd262 !important; ' +
              'border: 1rpx solid #fdf3d8 !important; ' +
              'color: #333333 !important; ' +
              'font-weight: 600 !important; ' +
@@ -83,10 +90,10 @@ Page({
     } else {
       // 未选中状态：灰色背景，黑色文字，正常粗细
       return baseStyle + 
-             'background: #f8f8f8 !important; ' +
-             'border: 1rpx solid #e0e0e0 !important; ' +
+             'background: #fdf3d8 !important; ' +
+             'border: 1rpx  #e0e0e0 !important; ' +
              'color: #333333 !important; ' +
-             'font-weight: 600 !important;';
+             'font-weight: 500 !important;';
     }
   },
   
@@ -425,19 +432,34 @@ Page({
     }
 
     if (form.transactionType === 'cash' || form.transactionType === 'both') {
-      if (!form.price || isNaN(form.price) || parseFloat(form.price) <= 0) {
+      if (!form.price || form.price.trim() === '') {
         wx.showToast({
-          title: '请输入正确的价格',
+          title: form.switch === 'object' ? '请输入商品价格' : '请输入可接受价格或范围',
+          icon: 'none'
+        });
+        return false;
+      }
+      
+      // 验证价格格式
+      if (!this.validatePriceFormat(form.price)) {
+        wx.showToast({
+          title: '请输入正确的价格格式（如：50 或 50-100）',
           icon: 'none'
         });
         return false;
       }
     }
 
-    if (form.transactionType === 'swap' || form.transactionType === 'both') {
+    // 修改：只有交易类型是纯换物时才必填，均可时选填
+    if (form.transactionType === 'swap') {
       if (!form.expectedSwap.trim()) {
+        // 根据发布形式显示不同的提示
+        const promptText = form.switch === 'object' 
+          ? '请输入希望换得的物品' 
+          : '请输入可提供交换的物品';
+        
         wx.showToast({
-          title: '请输入期望换得的物品',
+          title: promptText,
           icon: 'none'
         });
         return false;
@@ -447,7 +469,34 @@ Page({
     return true;
   },
 
-  // 确保图片正确上传到云存储
+  // 验证价格格式函数（新增）
+  validatePriceFormat(priceStr) {
+    if (!priceStr || priceStr.trim() === '') {
+      return false;
+    }
+    
+    const str = priceStr.trim();
+    
+    // 支持单个价格
+    if (/^\d+(\.\d{1,2})?$/.test(str)) {
+      return parseFloat(str) > 0;
+    }
+    
+    // 支持价格范围（如：50-100）
+    if (/^\d+(\.\d{1,2})?-\d+(\.\d{1,2})?$/.test(str)) {
+      const parts = str.split('-');
+      if (parts.length !== 2) return false;
+      
+      const minPrice = parseFloat(parts[0]);
+      const maxPrice = parseFloat(parts[1]);
+      
+      return minPrice > 0 && maxPrice > 0 && maxPrice >= minPrice;
+    }
+    
+    return false;
+  },
+
+  // 1. 修改 uploadImages 函数，只添加核心的重试逻辑
   async uploadImages(imagePaths) {
     if (!imagePaths || imagePaths.length === 0) {
       return [];
@@ -457,18 +506,8 @@ Page({
       console.log('开始上传图片:', imagePaths);
       
       const uploadTasks = imagePaths.map(async (imagePath, index) => {
-        // 生成唯一的云存储路径
-        const cloudPath = `goods/${Date.now()}-${index}-${Math.random().toString(36).substring(2, 8)}.jpg`;
-        
-        console.log(`上传图片 ${index}:`, imagePath, '->', cloudPath);
-        
-        const uploadResult = await wx.cloud.uploadFile({
-          cloudPath: cloudPath,
-          filePath: imagePath,
-        });
-        
-        console.log(`图片 ${index} 上传成功:`, uploadResult.fileID);
-        return uploadResult.fileID;
+        // 直接调用带重试的上传函数
+        return await this.uploadWithRetry(imagePath, index);
       });
       
       const fileIDs = await Promise.all(uploadTasks);
@@ -480,130 +519,205 @@ Page({
       throw error;
     }
   },
-// 修改发布提交逻辑 - 简化版
-async onSubmit() {
-  if (this.data.isSubmitting) return;
-  if (!this.validateForm()) return;
 
-  this.setData({ isSubmitting: true });
-  wx.showLoading({ title: '发布中...', mask: true });
-
-  try {
-    const db = wx.cloud.database();
+  // 核心重试函数（只有重试逻辑，没有多余提示）
+  async uploadWithRetry(imagePath, index, maxRetries = 3) {
+    let retryCount = 0;
     
-    console.log('发布前的表单数据:', this.data.formData);
-    
-    // 1. 上传图片到云存储
-    let imageFileIDs = [];
-    if (this.data.formData.images && this.data.formData.images.length > 0) {
-      imageFileIDs = await this.uploadImages(this.data.formData.images);
-    }
-    
-    console.log('上传后的图片FileIDs:', imageFileIDs);
-
-    // 2. 获取当前用户信息（从users数据库）
-    let userInfo = {};
-    
-    try {
-      // 获取当前用户的openid
-      const cloudRes = await wx.cloud.callFunction({
-        name: 'login'
-      });
-      const openid = cloudRes.result.openid || '';
-      
-      if (openid) {
-        // 从users数据库查询当前用户信息
-        const userRes = await db.collection('users')
-          .where({ openid: openid })
-          .get();
+    while (retryCount < maxRetries) {
+      try {
+        const cloudPath = `goods/${Date.now()}-${index}-${Math.random().toString(36).substring(2, 8)}.jpg`;
         
-        if (userRes.data.length > 0) {
-          userInfo = userRes.data[0];
-          console.log('从users数据库获取用户信息成功:', userInfo);
-        } else {
-          console.warn('users数据库中未找到用户，使用默认信息');
-          userInfo = {
-            nickname: '上财同学',
-            avatar: '/images/avatar.png'
-          };
+        console.log(`上传图片 ${index}, 第${retryCount + 1}次尝试`);
+        
+        const uploadResult = await wx.cloud.uploadFile({
+          cloudPath: cloudPath,
+          filePath: imagePath,
+        });
+        
+        console.log(`图片 ${index} 上传成功`);
+        return uploadResult.fileID;
+        
+      } catch (error) {
+        retryCount++;
+        console.log(`图片 ${index} 上传失败，已重试 ${retryCount} 次`, error);
+        
+        if (retryCount >= maxRetries) {
+          throw new Error(`图片上传失败: ${error.message || '网络错误'}`);
         }
+        
+        // 简单等待后重试
+        await new Promise(resolve => setTimeout(resolve, 1500));
       }
+    }
+  },
+
+  // 修改发布提交逻辑
+  async onSubmit() {
+    if (this.data.isSubmitting) return;
+    if (!this.validateForm()) return;
+
+    this.setData({ isSubmitting: true });
+    wx.showLoading({ title: '发布中...', mask: true });
+
+    try {
+      const db = wx.cloud.database();
+      
+      console.log('发布前的表单数据:', this.data.formData);
+      
+      // 1. 上传图片到云存储
+      let imageFileIDs = [];
+      if (this.data.formData.images && this.data.formData.images.length > 0) {
+        imageFileIDs = await this.uploadImages(this.data.formData.images);
+      }
+      
+      console.log('上传后的图片FileIDs:', imageFileIDs);
+
+      // 2. 获取当前用户信息（从users数据库）
+      let userInfo = {};
+      
+      try {
+        // 获取当前用户的openid
+        const cloudRes = await wx.cloud.callFunction({
+          name: 'login'
+        });
+        const openid = cloudRes.result.openid || '';
+        
+        if (openid) {
+          // 从users数据库查询当前用户信息
+          const userRes = await db.collection('users')
+            .where({ openid: openid })
+            .get();
+          
+          if (userRes.data.length > 0) {
+            userInfo = userRes.data[0];
+            console.log('从users数据库获取用户信息成功:', userInfo);
+          } else {
+            console.warn('users数据库中未找到用户，使用默认信息');
+            userInfo = {
+              nickname: '上财同学',
+              avatar: '/images/avatar.png'
+            };
+          }
+        }
+      } catch (error) {
+        console.warn('获取用户信息失败:', error);
+        userInfo = {
+          nickname: '上财同学',
+          avatar: '/images/avatar.png'
+        };
+      }
+      
+      // 3. 准备商品数据 - 修改价格字段处理
+      const priceInfo = this.parsePriceInfo(this.data.formData.price);
+      const goodsData = {
+        title: this.data.formData.title,
+        description: this.data.formData.description,
+        images: imageFileIDs,
+        categories: this.data.formData.categories || [],
+        customTags: this.data.formData.customTags || [],
+        transactionType: this.data.formData.transactionType,
+        // 修改：直接保存价格字符串（可能是单个价格或价格范围）
+        price: this.data.formData.transactionType === 'swap' ? '0' : this.data.formData.price,
+        // 新增：解析后的价格信息
+        priceInfo: priceInfo,
+        expectedSwap: this.data.formData.expectedSwap || '',
+        status: this.data.formData.switch === 'wish' ? 'wishing' : 'selling',
+        createTime: db.serverDate(),
+        updateTime: db.serverDate(),
+        switch: this.data.formData.switch,
+        viewCount: 0,
+        favoriteCount: 0,
+        
+        userInfo: {
+          nickname: userInfo.nickname || userInfo.nickName || '上财同学',
+          avatar: userInfo.avatar || userInfo.avatarUrl || '/images/avatar.png',
+          college: userInfo.college || '',
+          isVerified: userInfo.isVerified || false
+        }
+      };
+
+      console.log('最终保存的商品数据:', goodsData);
+
+      // 4. 保存到数据库
+      const result = await db.collection('POST').add({
+        data: goodsData
+      });
+
+      console.log('发布成功，文档ID:', result._id);
+      
+      wx.hideLoading();
+      wx.showToast({
+        title: '发布成功',
+        icon: 'success',
+        duration: 2000
+      });
+
+      // 重置表单
+      this.resetForm();
+      
+      // 返回首页
+      setTimeout(() => {
+        wx.navigateBack();
+      }, 1500);
+
     } catch (error) {
-      console.warn('获取用户信息失败:', error);
-      userInfo = {
-        nickname: '上财同学',
-        avatar: '/images/avatar.png'
+      console.error('发布失败:', error);
+      wx.hideLoading();
+      wx.showToast({
+        title: '发布失败: ' + error.message,
+        icon: 'none'
+      });
+    } finally {
+      this.setData({ isSubmitting: false });
+    }
+  },
+
+  // 新增：解析价格信息函数
+  parsePriceInfo(priceStr) {
+    if (!priceStr || priceStr.trim() === '') {
+      return {
+        minPrice: 0,
+        maxPrice: 0,
+        isRange: false,
+        displayText: ''
       };
     }
     
-    // 3. 准备商品数据 - 只保留必要字段
-    const goodsData = {
-      title: this.data.formData.title,
-      description: this.data.formData.description,
-      images: imageFileIDs,
-      categories: this.data.formData.categories || [],
-      customTags: this.data.formData.customTags || [],
-      transactionType: this.data.formData.transactionType,
-      price: this.data.formData.transactionType === 'swap' ? 0 : parseFloat(this.data.formData.price),
-      expectedSwap: this.data.formData.expectedSwap || '',
-      status: this.data.formData.switch === 'wish' ? 'wishing' : 'selling',
-      createTime: db.serverDate(),
-      updateTime: db.serverDate(),
-      switch: this.data.formData.switch,
-      viewCount: 0,
-      favoriteCount: 0,
+    const str = priceStr.trim();
+    
+    // 单个价格
+    if (/^\d+(\.\d{1,2})?$/.test(str)) {
+      const price = parseFloat(str);
+      return {
+        minPrice: price,
+        maxPrice: price,
+        isRange: false,
+        displayText: `¥${price}`
+      };
+    }
+    
+    // 价格范围
+    if (/^\d+(\.\d{1,2})?-\d+(\.\d{1,2})?$/.test(str)) {
+      const parts = str.split('-');
+      const minPrice = parseFloat(parts[0]);
+      const maxPrice = parseFloat(parts[1]);
       
-      // 关键：只保存 userInfo，不保存 user（重复字段）
-      // 根据你的数据结构，使用 userInfo 字段
-      userInfo: {
-        nickname: userInfo.nickname || userInfo.nickName || '上财同学',
-        avatar: userInfo.avatar || userInfo.avatarUrl || '/images/avatar.png',
-        // 其他可选字段，根据你的需要添加
-        college: userInfo.college || '',
-        isVerified: userInfo.isVerified || false
-      }
-      
-      // 注意：不保存 _openid（系统自动添加）
-      // 不保存 publisherOpenid（如果需要可以通过 _openid 获取）
-      // 不保存 user 字段（重复）
+      return {
+        minPrice: minPrice,
+        maxPrice: maxPrice,
+        isRange: true,
+        displayText: `¥${minPrice}-${maxPrice}`
+      };
+    }
+    
+    return {
+      minPrice: 0,
+      maxPrice: 0,
+      isRange: false,
+      displayText: str
     };
-
-    console.log('最终保存的商品数据:', goodsData);
-    console.log('验证 - 用户昵称:', goodsData.userInfo.nickname);
-
-    // 4. 保存到数据库
-    const result = await db.collection('POST').add({
-      data: goodsData
-    });
-
-    console.log('发布成功，文档ID:', result._id);
-    
-    wx.hideLoading();
-    wx.showToast({
-      title: '发布成功',
-      icon: 'success',
-      duration: 2000
-    });
-
-    // 重置表单
-    this.resetForm();
-    
-    // 返回首页
-    setTimeout(() => {
-      wx.navigateBack();
-    }, 1500);
-
-  } catch (error) {
-    console.error('发布失败:', error);
-    wx.hideLoading();
-    wx.showToast({
-      title: '发布失败: ' + error.message,
-      icon: 'none'
-    });
-  } finally {
-    this.setData({ isSubmitting: false });
-  }
-},
+  },
 
   // 重置表单
   resetForm() {
@@ -636,10 +750,10 @@ async onSubmit() {
   // 显示发布提示
   showPublishTips() {
     wx.showModal({
-      title: '证书',
-      content: '刘涵天下第一帅',
+      title: '发布',
+      content: '老师我要4.0',
       showCancel: false,
-      confirmText: '我也觉得',
+      confirmText: '朕准了',
       confirmColor: '#E8B4B8'
     });
   }

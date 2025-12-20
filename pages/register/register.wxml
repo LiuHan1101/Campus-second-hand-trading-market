@@ -3,29 +3,29 @@
   <!-- 顶部标题 -->
   <view class="page-header">
     <text class="title">完善个人信息</text>
-    <text class="subtitle">请填写以下信息完成注册</text>
+    <text class="subtitle">请填写以下信息完成注册，除头像和昵称外的信息不会对其他用户显示</text>
   </view>
 
   <!-- 头像上传区域 -->
   <view class="avatar-section">
-    <view class="avatar-title">头像</view>
-    <view class="avatar-upload" bindtap="chooseAvatar">
-      <view class="avatar-preview">
+    <text class="label-text">头像</text>
+    <text class="optional">（可选）</text>
+    <view class="avatar-upload">
+      <!-- 头像预览 -->
+      <view class="avatar-preview" bindtap="chooseAvatar">
         <image 
           wx:if="{{avatarUrl}}" 
           src="{{avatarUrl}}" 
           mode="aspectFill" 
           class="avatar-image"
-          bindtap="previewAvatar"
         />
         <view wx:else class="avatar-placeholder">
-          <text class="icon">＋</text>
-          <text class="hint">上传头像</text>
+          <text class="hint">点击选择头像</text>
         </view>
       </view>
       
       <!-- 头像操作按钮 -->
-      <view class="avatar-actions" wx:if="{{avatarUrl}}">
+      <view class="avatar-actions" wx:if="{{avatarUrl && avatarUrl.includes('cloud://')}}">
         <button 
           class="avatar-action-btn view-btn"
           size="mini"
@@ -38,13 +38,12 @@
         >清除</button>
       </view>
       
-      <text class="avatar-tip">点击上传头像（可选）</text>
+      <text class="avatar-tip" wx:else>点击选择头像</text>
     </view>
   </view>
 
   <!-- 表单区域 -->
   <view class="form-section">
-      <!-- 在原来的表单区域添加昵称输入项 -->
     <!-- 昵称（可选） -->
     <view class="form-item">
       <view class="form-label">
@@ -62,6 +61,7 @@
       />
       <view class="form-tip">用于社区显示，可随时修改</view>
     </view>
+    
     <!-- 学号 -->
     <view class="form-item">
       <view class="form-label">
@@ -70,7 +70,7 @@
       </view>
       <input 
         class="form-input"
-        placeholder="请输入学号（至少6位数字）"
+        placeholder="请输入学号~"
         placeholder-class="placeholder"
         maxlength="20"
         value="{{formData.studentId}}"
@@ -89,14 +89,14 @@
       </view>
       <input 
         class="form-input"
-        placeholder="请输入真实姓名（至少2位字符）"
+        placeholder="请输入真实姓名~"
         placeholder-class="placeholder"
         maxlength="10"
         value="{{formData.name}}"
         bindinput="onInput"
         data-field="name"
       />
-      <view class="form-tip">请填写真实姓名，以便同学识别</view>
+      <view class="form-tip">请填写真实姓名</view>
     </view>
 
     <!-- 手机号 -->
@@ -107,7 +107,7 @@
       </view>
       <input 
         class="form-input"
-        placeholder="请输入手机号"
+        placeholder="请输入手机号~"
         placeholder-class="placeholder"
         type="number"
         maxlength="11"
@@ -120,60 +120,93 @@
 
     <!-- 提示信息 -->
     <view class="info-box">
-      <text class="info-icon">ℹ️</text>
       <view class="info-content">
         <text class="info-text">请确保信息准确，提交后可在个人中心修改</text>
-        <text class="info-subtext" wx:if="{{!formData.studentId || !formData.name || !formData.phone}}">
+        <text class="info-subtext">
           也可以先跳过注册，稍后完善信息
         </text>
       </view>
     </view>
-
-      <!-- 底部提示 -->
+    
+    <!-- 底部提示 -->
     <view class="footer-tip">
       <text>提交即表示同意</text>
       <text class="link-text" bindtap="showPrivacyPolicy">《用户协议》</text>
       <text>和</text>
       <text class="link-text" bindtap="showPrivacyPolicy">《隐私政策》</text>
     </view>
-    
   </view>
 
-  <!-- 提交按钮区域 -->
+  <!-- 提交与跳过并列按钮区域 -->
   <view class="submit-section">
-    <!-- 主要提交按钮 -->
-    <button 
-      class="submit-btn"
-      type="primary"
-      bindtap="submitForm"
-      loading="{{isSubmitting}}"
-      disabled="{{isSubmitting}}"
-      hover-class="button-hover"
-      form-type="submit"
-    >
-      {{isSubmitting ? '提交中...' : '提交注册'}}
-    </button>
-    
-    <!-- 跳过按钮 -->
-    <view class="skip-area" wx:if="{{!formData.studentId && !formData.name && !formData.phone}}">
-      <view class="divider">
-        <view class="divider-line"></view>
-        <text class="divider-text">或</text>
-        <view class="divider-line"></view>
-      </view>
-      
+    <view class="action-row">
       <button 
-        class="skip-btn"
-        type="default"
+        class="btn btn-secondary"
         bindtap="skipRegister"
-        hover-class="skip-btn-hover"
+        hover-class="btn-hover"
       >
-        暂时跳过，稍后完善
+        稍后完善
+      </button>
+
+      <button 
+        class="btn btn-primary"
+        bindtap="submitForm"
+        loading="{{isSubmitting}}"
+        disabled="{{isSubmitting}}"
+        hover-class="btn-hover"
+        form-type="submit"
+      >
+        {{isSubmitting ? '提交中...' : '提交注册'}}
       </button>
     </view>
-
-    
   </view>
-  
 
+  <!-- 自定义头像选择器 -->
+  <view class="avatar-selector" wx:if="{{showAvatarSelector}}">
+    <view class="selector-mask" bindtap="hideAvatarSelector"></view>
+    <view class="selector-content">
+      <view class="selector-header">
+        <text class="selector-title">选择头像</text>
+        <text class="selector-close" bindtap="hideAvatarSelector">×</text>
+      </view>
+      
+      <view class="selector-options">
+        <!-- 选择默认头像 -->
+        <view class="option-item" bindtap="chooseDefaultAvatar">
+          <view class="option-icon default-avatar-icon"></view>
+          <text class="option-text">使用默认头像</text>
+        </view>
+        
+        <!-- 从相册选择 -->
+        <view class="option-item" bindtap="chooseAvatarFromAlbum">
+          <view class="option-icon album-icon"></view>
+          <text class="option-text">从相册中选择</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 默认头像选择器 -->
+  <view class="default-avatar-selector" wx:if="{{showDefaultAvatars}}">
+    <view class="default-mask" bindtap="hideDefaultAvatarSelector"></view>
+    <view class="default-content">
+      <view class="default-header">
+        <text class="default-title">选择一个默认头像</text>
+        <text class="default-close" bindtap="hideDefaultAvatarSelector">×</text>
+      </view>
+      
+      <view class="avatar-grid">
+        <block wx:for="{{defaultAvatars}}" wx:key="index">
+          <view class="avatar-item" bindtap="selectDefaultAvatar" data-index="{{index}}">
+            <image class="default-avatar-image" src="{{item}}" mode="aspectFill" />
+            <text wx:if="{{avatarUrl === item}}" class="avatar-selected">✓</text>
+          </view>
+        </block>
+      </view>
+      
+      <view class="avatar-tip-row">
+        <text class="avatar-tip-text">选择一个喜欢的食物头像吧！</text>
+      </view>
+    </view>
+  </view>
 </view>

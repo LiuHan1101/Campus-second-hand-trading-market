@@ -461,7 +461,7 @@ async onSubmit() {
       transactionType: this.data.formData.transactionType,
       price: this.data.formData.transactionType === 'swap' ? 0 : parseFloat(this.data.formData.price),
       expectedSwap: this.data.formData.expectedSwap || '',
-      status: this.data.formData.switch === 'wish' ? 'wishing' : 'selling',
+      status: this.data.formData.switch === 'wish' ? 'selling' : 'selling',
       createTime: db.serverDate(),
       updateTime: db.serverDate(),
       switch: this.data.formData.switch,

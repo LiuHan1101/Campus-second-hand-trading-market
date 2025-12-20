@@ -1,7 +1,0 @@
-{
-  "name": "createTransaction",
-  "version": "1.0.0",
-  "description": "创建交易订单",
-  "main": "index.js",
-  "dependencies": {}
-}

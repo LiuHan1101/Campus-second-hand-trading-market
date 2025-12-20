@@ -90,8 +90,8 @@
             <view class="result-price" wx:if="{{item.price > 0}}">
               ¥{{item.price}}
             </view>
-            <!-- 商品：换物交易显示换物 -->
-            <view class="result-price" wx:if="{{item.transactionType === 'swap' && !item.price}}">
+            <!-- 商品：换物交易显示换物，设置为绿色 -->
+            <view class="result-price" wx:if="{{item.transactionType === 'swap' && !item.price}}" style="color: #52c41a;">
               换物
             </view>
           </view>
@@ -102,8 +102,8 @@
             <view class="result-price" wx:if="{{item.price > 0}}">
               期待价格: ¥{{item.price}}
             </view>
-            <!-- 愿望：换物交易显示换物 -->
-            <view class="result-price" wx:if="{{item.transactionType === 'swap' && !item.price}}">
+            <!-- 愿望：换物交易显示换物，设置为绿色 -->
+            <view class="result-price" wx:if="{{item.transactionType === 'swap' && !item.price}}" style="color: #52c41a;">
               换物
             </view>
           </view>

@@ -100,7 +100,7 @@
                             <!-- 显示"均可" -->
                             <view class="swap-display" 
                                   wx:if="{{item.transactionType === 'both'}}">
-                                均可
+                               现金/换物
                             </view>
                         </view>
                     </view>
